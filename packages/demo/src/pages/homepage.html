@@ -79,6 +79,44 @@
 			a:hover {
 				text-decoration: underline;
 			}
+			.search-form {
+				display: flex;
+				gap: 8px;
+				margin: 0 0 10px;
+			}
+			.search-input {
+				flex: 1;
+				min-width: 0;
+				padding: 10px 12px;
+				border: 1px solid #2a2a2a;
+				border-radius: 6px;
+				background: #111;
+				color: #e5e7eb;
+				font: inherit;
+				font-size: 0.95rem;
+				outline: none;
+			}
+			.search-input:focus {
+				border-color: #6b7280;
+			}
+			.search-button {
+				padding: 10px 16px;
+				border: 1px solid #4a4a4a;
+				border-radius: 6px;
+				background: #1f1f1f;
+				color: #e5e7eb;
+				font: inherit;
+				font-size: 0.9rem;
+				cursor: pointer;
+			}
+			.search-button:hover {
+				background: #262626;
+			}
+			.search-hint {
+				color: #9ca3af;
+				font-size: 0.78rem;
+				margin: 0 0 22px;
+			}
 		</style>
 	</head>
 	<body>
@@ -92,6 +130,23 @@
 					>Build {{SCRAMJET_BUILD}}</a
 				>
 				| Updated {{SCRAMJET_DATE_PRETTY}}
+			</p>
+
+			<form id="search-form" class="search-form" role="search">
+				<input
+					id="search-input"
+					class="search-input"
+					type="search"
+					name="q"
+					placeholder="Search the web..."
+					autocomplete="off"
+					aria-label="Search the web"
+				/>
+				<button class="search-button" type="submit">Search</button>
+			</form>
+			<p class="search-hint">
+				Your search goes through the proxy. Change the search engine in
+				Settings.
 			</p>
 
 			<section class="section">
@@ -164,5 +219,15 @@
 				</p>
 			</section>
 		</main>
+		<script>
+			const form = document.getElementById("search-form");
+			const input = document.getElementById("search-input");
+			form.addEventListener("submit", (event) => {
+				event.preventDefault();
+				const query = input.value.trim();
+				if (!query) return;
+				window.parent.postMessage({ type: "scramjet-search", query }, "*");
+			});
+		</script>
 	</body>
 </html>

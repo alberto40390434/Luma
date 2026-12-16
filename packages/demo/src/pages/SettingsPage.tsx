@@ -3,10 +3,13 @@ import { controller, getTransport } from "..";
 import {
 	AVAILABLE_TRANSPORTS,
 	type AvailableTransports,
+	SEARCH_ENGINES,
+	type SearchEngine,
 	demoSettingsDefaults,
 	demoSettingsStore,
 	normalizeHomeUrl,
 	normalizeMaxRequests,
+	normalizeSearchEngine,
 	normalizeTransport,
 	normalizeWispUrl,
 } from "../store";
@@ -17,6 +20,7 @@ const SettingsView: Component<
 		wispUrlInput: string;
 		transportInput: AvailableTransports;
 		homeUrlInput: string;
+		searchEngineInput: SearchEngine;
 		maxRequestsInput: string;
 		status: string;
 		error: string;
@@ -26,6 +30,7 @@ const SettingsView: Component<
 	this.wispUrlInput ??= demoSettingsStore.wispUrl;
 	this.transportInput ??= demoSettingsStore.transport;
 	this.homeUrlInput ??= demoSettingsStore.homeUrl;
+	this.searchEngineInput ??= demoSettingsStore.searchEngine;
 	this.maxRequestsInput ??= String(demoSettingsStore.maxRequests);
 	this.status ??= "";
 	this.error ??= "";
@@ -34,6 +39,7 @@ const SettingsView: Component<
 		this.wispUrlInput = demoSettingsStore.wispUrl;
 		this.transportInput = demoSettingsStore.transport;
 		this.homeUrlInput = demoSettingsStore.homeUrl;
+		this.searchEngineInput = demoSettingsStore.searchEngine;
 		this.maxRequestsInput = String(demoSettingsStore.maxRequests);
 	};
 
@@ -45,6 +51,7 @@ const SettingsView: Component<
 			const nextWispUrl = normalizeWispUrl(this.wispUrlInput);
 			const nextTransport = normalizeTransport(this.transportInput);
 			const nextHomeUrl = normalizeHomeUrl(this.homeUrlInput);
+			const nextSearchEngine = normalizeSearchEngine(this.searchEngineInput);
 			const nextMaxRequests = normalizeMaxRequests(this.maxRequestsInput);
 			const wispChanged = nextWispUrl !== demoSettingsStore.wispUrl;
 			const transportChanged = nextTransport !== demoSettingsStore.transport;
@@ -52,11 +59,13 @@ const SettingsView: Component<
 			demoSettingsStore.wispUrl = nextWispUrl;
 			demoSettingsStore.transport = nextTransport;
 			demoSettingsStore.homeUrl = nextHomeUrl;
+			demoSettingsStore.searchEngine = nextSearchEngine;
 			demoSettingsStore.maxRequests = nextMaxRequests;
 
 			this.wispUrlInput = nextWispUrl;
 			this.transportInput = nextTransport;
 			this.homeUrlInput = nextHomeUrl;
+			this.searchEngineInput = nextSearchEngine;
 			this.maxRequestsInput = String(nextMaxRequests);
 
 			if (wispChanged || transportChanged) {
@@ -79,6 +88,7 @@ const SettingsView: Component<
 		this.wispUrlInput = demoSettingsDefaults.wispUrl;
 		this.transportInput = demoSettingsDefaults.transport;
 		this.homeUrlInput = demoSettingsDefaults.homeUrl;
+		this.searchEngineInput = demoSettingsDefaults.searchEngine;
 		this.maxRequestsInput = String(demoSettingsDefaults.maxRequests);
 		await applySettings();
 	};
@@ -140,6 +150,25 @@ const SettingsView: Component<
 			</label>
 
 			<label class="field">
+				<span class="label">Search engine</span>
+				<select
+					value={use(this.searchEngineInput)}
+					on:change={(e: Event) => {
+						this.searchEngineInput = (e.target as HTMLSelectElement)
+							.value as SearchEngine;
+					}}
+				>
+					{SEARCH_ENGINES.map((engine) => (
+						<option value={engine.value}>{engine.label}</option>
+					))}
+				</select>
+				<span class="hint">
+					Used when an omnibox entry is not a URL. Searches go through the
+					proxy.
+				</span>
+			</label>
+
+			<label class="field">
 				<span class="label">Request log limit</span>
 				<input
 					type="number"
@@ -176,10 +205,10 @@ const SettingsView: Component<
 			</div>
 
 			{use(this.error).map((error) =>
-				error ? <div class="message error">{error}</div> : null
+				error ? <div class="message error">{error}</div> : null,
 			)}
 			{use(this.status).map((status) =>
-				status ? <div class="message status">{status}</div> : null
+				status ? <div class="message status">{status}</div> : null,
 			)}
 		</div>
 	);

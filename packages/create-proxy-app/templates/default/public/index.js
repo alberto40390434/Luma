@@ -1,5 +1,6 @@
 const form = document.getElementById("sj-form");
 const address = document.getElementById("sj-address");
+const searchEngine = document.getElementById("sj-search-engine");
 const frameWrapper = document.getElementById("sj-frame-wrapper");
 const frameElement = document.getElementById("sj-frame");
 const frameUrl = document.getElementById("sj-frame-url");
@@ -16,7 +17,7 @@ async function init() {
 		frameUrl.textContent = url;
 	});
 	const catchEscapedLinks = new $scramjetUtils.CatchEscapedLinksPlugin(
-		(url) => new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
+		(url) => new URL(`./?goto=${encodeURIComponent(url.href)}`, location.href),
 	);
 
 	frame = controller.createFrame(frameElement, {
@@ -30,13 +31,71 @@ function showErrorScreen(error, details) {
 	errorCode.textContent = details;
 }
 
-async function navigate(url) {
+function isLikelyUrl(value) {
+	if (/\s/.test(value) || value.includes("@")) return false;
+
+	const authority = value.split(/[/?#]/, 1)[0];
+	let plausible = false;
+
+	if (authority.startsWith("[")) {
+		plausible = /^\[[0-9a-f:.]+\](?::\d+)?$/i.test(authority);
+	} else {
+		const host = authority.replace(/:\d+$/, "");
+		if (host === "localhost") {
+			plausible = true;
+		} else if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) {
+			plausible = true;
+		} else {
+			const labels = host.split(".");
+			plausible =
+				labels.length >= 2 &&
+				/^(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i.test(labels[labels.length - 1]);
+		}
+	}
+
+	if (!plausible) return false;
+
+	try {
+		new URL(`https://${value}`);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+function resolveAddress(value) {
+	const trimmed = value.trim();
+	if (!trimmed) {
+		throw new Error("Enter a URL or search query.");
+	}
+
+	if (/^https?:\/\//i.test(trimmed)) {
+		const url = new URL(trimmed);
+		if (!url.hostname) throw new Error("Invalid URL.");
+		return url.toString();
+	}
+
+	if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed)) {
+		throw new Error("Only http:// and https:// URLs are supported.");
+	}
+
+	if (isLikelyUrl(trimmed)) {
+		return new URL(`https://${trimmed}`).toString();
+	}
+
+	const template = searchEngine?.value || "https://www.google.com/search?q=%s";
+	if (!template.includes("%s")) {
+		throw new Error("The search engine URL must contain %s.");
+	}
+	return template.replace("%s", encodeURIComponent(trimmed));
+}
+
+async function navigate(input) {
 	if (!frame || !controller) {
 		await init();
 	}
-	if (!url.startsWith("http")) {
-		url = `https://${url}`;
-	}
+	const url = resolveAddress(input);
+	address.value = url;
 	await frame.go(url);
 	frameWrapper.style.display = "flex";
 }
