@@ -11,8 +11,10 @@ import {
 import { cachePlugin, controller } from "..";
 import { SameTabPlugin } from "../same-tab-plugin";
 import {
+	applyCursorStyleToDocument,
 	demoSettingsStore,
 	getSearchEngineLabel,
+	LUMA_CURSOR_RULE,
 	resolveAddress,
 } from "../store";
 import homepage from "./homepage.html?raw";
@@ -221,7 +223,6 @@ const BrowserView: Component<
 		browserState.frame = controller.createFrame(this.frameel, {
 			plugins: [cachePlugin, urlWatcher, catchEscapedLinks, sameTab],
 		});
-		this.frameel.src = buildHomepageDataUrl();
 
 		const postHomePreferences = (
 			engine = demoSettingsStore.searchEngine,
@@ -237,6 +238,20 @@ const BrowserView: Component<
 				"*",
 			);
 			frameWindow.postMessage({ type: "luma-background", background }, "*");
+			frameWindow.postMessage(
+				{
+					type: "luma-cursor",
+					enabled: demoSettingsStore.customCursor,
+					rule: LUMA_CURSOR_RULE,
+				},
+				"*",
+			);
+		};
+		const syncFrameCursor = () => {
+			if (this.frameel.src.startsWith("data:")) return;
+			try {
+				applyCursorStyleToDocument(this.frameel.contentDocument);
+			} catch {}
 		};
 		use(demoSettingsStore.searchEngine).listen((engine) =>
 			postHomePreferences(engine, demoSettingsStore.background),
@@ -244,8 +259,13 @@ const BrowserView: Component<
 		use(demoSettingsStore.background).listen((background) =>
 			postHomePreferences(demoSettingsStore.searchEngine, background),
 		);
+		use(demoSettingsStore.customCursor).listen(() => {
+			postHomePreferences();
+			syncFrameCursor();
+		});
 		this.frameel.addEventListener("load", () => {
 			if (this.frameel.src.startsWith("data:")) postHomePreferences();
+			else syncFrameCursor();
 		});
 
 		window.addEventListener("message", (event) => {
@@ -258,6 +278,8 @@ const BrowserView: Component<
 			}
 			navigateTo(event.data.query);
 		});
+
+		this.frameel.src = buildHomepageDataUrl();
 
 		let goto = new URL(location.href).searchParams.get("goto");
 		if (goto) {

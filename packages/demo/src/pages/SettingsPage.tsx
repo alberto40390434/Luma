@@ -9,6 +9,7 @@ import {
 	type CloakPreset,
 	SEARCH_ENGINES,
 	type SearchEngine,
+	applyCustomCursor,
 	applyTabCloak,
 	demoSettingsDefaults,
 	demoSettingsStore,
@@ -31,6 +32,7 @@ const SettingsView: Component<
 		homeUrlInput: string;
 		searchEngineInput: SearchEngine;
 		backgroundInput: BackgroundStyle;
+		customCursorInput: boolean;
 		cloakPresetInput: CloakPreset;
 		cloakTitleInput: string;
 		cloakFaviconInput: string;
@@ -45,6 +47,7 @@ const SettingsView: Component<
 	this.homeUrlInput ??= demoSettingsStore.homeUrl;
 	this.searchEngineInput ??= demoSettingsStore.searchEngine;
 	this.backgroundInput ??= demoSettingsStore.background;
+	this.customCursorInput ??= demoSettingsStore.customCursor;
 	this.cloakPresetInput ??= demoSettingsStore.cloakPreset;
 	this.cloakTitleInput ??= demoSettingsStore.cloakTitle;
 	this.cloakFaviconInput ??= demoSettingsStore.cloakFavicon;
@@ -58,6 +61,7 @@ const SettingsView: Component<
 		this.homeUrlInput = demoSettingsStore.homeUrl;
 		this.searchEngineInput = demoSettingsStore.searchEngine;
 		this.backgroundInput = demoSettingsStore.background;
+		this.customCursorInput = demoSettingsStore.customCursor;
 		this.cloakPresetInput = demoSettingsStore.cloakPreset;
 		this.cloakTitleInput = demoSettingsStore.cloakTitle;
 		this.cloakFaviconInput = demoSettingsStore.cloakFavicon;
@@ -74,6 +78,7 @@ const SettingsView: Component<
 			const nextHomeUrl = normalizeHomeUrl(this.homeUrlInput);
 			const nextSearchEngine = normalizeSearchEngine(this.searchEngineInput);
 			const nextBackground = normalizeBackground(this.backgroundInput);
+			const nextCustomCursor = Boolean(this.customCursorInput);
 			const nextCloakPreset = normalizeCloakPreset(this.cloakPresetInput);
 			const nextCloakTitle = normalizeCloakTitle(this.cloakTitleInput);
 			const nextCloakFavicon = normalizeCloakFavicon(this.cloakFaviconInput);
@@ -86,6 +91,7 @@ const SettingsView: Component<
 			demoSettingsStore.homeUrl = nextHomeUrl;
 			demoSettingsStore.searchEngine = nextSearchEngine;
 			demoSettingsStore.background = nextBackground;
+			demoSettingsStore.customCursor = nextCustomCursor;
 			demoSettingsStore.cloakPreset = nextCloakPreset;
 			demoSettingsStore.cloakTitle = nextCloakTitle;
 			demoSettingsStore.cloakFavicon = nextCloakFavicon;
@@ -96,12 +102,14 @@ const SettingsView: Component<
 			this.homeUrlInput = nextHomeUrl;
 			this.searchEngineInput = nextSearchEngine;
 			this.backgroundInput = nextBackground;
+			this.customCursorInput = nextCustomCursor;
 			this.cloakPresetInput = nextCloakPreset;
 			this.cloakTitleInput = nextCloakTitle;
 			this.cloakFaviconInput = nextCloakFavicon;
 			this.maxRequestsInput = String(nextMaxRequests);
 
 			applyTabCloak();
+			applyCustomCursor();
 
 			if (wispChanged || transportChanged) {
 				controller.setTransport(getTransport());
@@ -125,6 +133,7 @@ const SettingsView: Component<
 		this.homeUrlInput = demoSettingsDefaults.homeUrl;
 		this.searchEngineInput = demoSettingsDefaults.searchEngine;
 		this.backgroundInput = demoSettingsDefaults.background;
+		this.customCursorInput = demoSettingsDefaults.customCursor;
 		this.cloakPresetInput = demoSettingsDefaults.cloakPreset;
 		this.cloakTitleInput = demoSettingsDefaults.cloakTitle;
 		this.cloakFaviconInput = demoSettingsDefaults.cloakFavicon;
@@ -222,6 +231,25 @@ const SettingsView: Component<
 				</select>
 				<span class="hint">
 					Reactive background for the Luma home page. It reacts to your cursor.
+				</span>
+			</label>
+
+			<label class="field checkbox-field">
+				<span class="label">Custom crosshair</span>
+				<span class="checkbox-row">
+					<input
+						type="checkbox"
+						checked={use(this.customCursorInput)}
+						on:change={(e: Event) => {
+							this.customCursorInput = (e.target as HTMLInputElement).checked;
+						}}
+					/>
+					<span>
+						Use the Luma crosshair cursor in the app and browser pages.
+					</span>
+				</span>
+				<span class="hint">
+					A white ring and crosshair with a Luma orange center dot.
 				</span>
 			</label>
 
@@ -420,6 +448,27 @@ SettingsView.style = css`
 	select option {
 		background: #0a0a0a;
 		color: #ffffff;
+	}
+
+	.checkbox-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		color: #d4d4d4;
+		font-size: 0.84rem;
+		line-height: 1.4;
+	}
+
+	.checkbox-row input[type="checkbox"] {
+		width: 18px;
+		height: 18px;
+		flex: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		accent-color: #d97757;
+		cursor: pointer;
 	}
 
 	.hint {

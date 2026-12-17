@@ -5,9 +5,10 @@ import EpoxyClient from "@mercuryworkshop/epoxy-transport";
 import { defaultConfigDev } from "@mercuryworkshop/scramjet";
 import { Controller } from "@mercuryworkshop/scramjet-controller";
 import { HttpCachePlugin } from "@mercuryworkshop/scramjet-utils";
-import { applyTabCloak, demoSettingsStore } from "./store";
+import { applyCustomCursor, applyTabCloak, demoSettingsStore } from "./store";
 
 applyTabCloak();
+applyCustomCursor();
 
 let app = document.getElementById("app")!;
 

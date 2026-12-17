@@ -354,6 +354,20 @@
 				engineName.textContent = clean;
 			};
 
+			const setCustomCursor = (enabled, rule) => {
+				let style = document.getElementById("luma-cursor-style");
+				if (enabled && typeof rule === "string") {
+					if (!style) {
+						style = document.createElement("style");
+						style.id = "luma-cursor-style";
+						document.head.appendChild(style);
+					}
+					style.textContent = rule;
+				} else if (style) {
+					style.remove();
+				}
+			};
+
 			const rebuildDots = () => {
 				dots = [];
 				const spacing = 28;
@@ -720,6 +734,8 @@
 				if (data.type === "luma-search-engine") setSearchEngine(data.label);
 				else if (data.type === "luma-background")
 					setBackground(data.background);
+				else if (data.type === "luma-cursor")
+					setCustomCursor(data.enabled, data.rule);
 			});
 
 			resize();
