@@ -291,8 +291,17 @@ const BrowserView: Component<
 			}
 		} catch (error) {
 			console.error("Browser proxy failed to start:", error);
-			this.proxyError =
+			const message =
 				"The browser proxy could not start on this device. The Games tab still works. Check that service workers are allowed, then reload.";
+			this.proxyError = message;
+			const banner = document.querySelector(
+				".browser-proxy-error",
+			) as HTMLElement | null;
+			if (banner) {
+				banner.hidden = false;
+				const text = banner.querySelector("span");
+				if (text) text.textContent = message;
+			}
 		}
 	};
 
@@ -302,17 +311,13 @@ const BrowserView: Component<
 				(active) => `tab-panel browser-view ${active ? "active" : ""}`,
 			)}
 		>
-			{use(this.proxyError).map((error) =>
-				error ? (
-					<div class="browser-proxy-error">
-						<strong>Browser proxy did not start</strong>
-						<span>{error}</span>
-						<button type="button" on:click={() => location.reload()}>
-							Reload
-						</button>
-					</div>
-				) : null,
-			)}
+			<div class="browser-proxy-error" hidden>
+				<strong>Browser proxy did not start</strong>
+				<span></span>
+				<button type="button" on:click={() => location.reload()}>
+					Reload
+				</button>
+			</div>
 			<iframe this={use(this.frameel)}></iframe>
 		</div>
 	);
@@ -337,6 +342,9 @@ BrowserView.style = css`
 		flex: 1;
 		border: none;
 	}
+	.browser-proxy-error[hidden] {
+		display: none;
+	}
 	.browser-proxy-error {
 		position: absolute;
 		left: 50%;
@@ -348,7 +356,8 @@ BrowserView.style = css`
 		align-items: center;
 		gap: 7px;
 		box-sizing: border-box;
-		width: min(520px, calc(100% - 32px));
+		width: 520px;
+		max-width: calc(100% - 32px);
 		padding: 13px 16px;
 		border: 1px solid rgba(217, 119, 87, 0.5);
 		border-radius: 14px;
