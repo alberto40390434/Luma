@@ -331,11 +331,37 @@ const GamesView: Component<
 		this.visibleCount = PAGE_SIZE;
 	};
 
+	const syncPlayer = () => {
+		const loadingEl = document.querySelector(
+			".games-game-loading",
+		) as HTMLElement | null;
+		if (loadingEl) loadingEl.hidden = !this.gameLoading;
+		const errorEl = document.querySelector(
+			".games-game-error",
+		) as HTMLElement | null;
+		if (errorEl) {
+			errorEl.hidden = !this.gameError;
+			const message = errorEl.querySelector("span");
+			if (message) message.textContent = this.gameError;
+		}
+		const frame = document.querySelector(
+			".games-frame",
+		) as HTMLIFrameElement | null;
+		if (
+			frame &&
+			this.gameFrameHtml &&
+			frame.getAttribute("srcdoc") !== this.gameFrameHtml
+		) {
+			frame.setAttribute("srcdoc", this.gameFrameHtml);
+		}
+	};
+
 	const loadGame = async (game: GameEntry) => {
 		const token = ++gameLoadToken;
 		this.gameLoading = true;
 		this.gameError = "";
 		this.gameFrameHtml = "";
+		requestAnimationFrame(syncPlayer);
 		try {
 			const response = await fetch(game.url);
 			if (!response.ok) {
@@ -345,17 +371,22 @@ const GamesView: Component<
 			const cleanHtml = buildCleanGameHtml(html, game.url);
 			if (token !== gameLoadToken) return;
 			this.gameFrameHtml = cleanHtml;
+			requestAnimationFrame(syncPlayer);
 		} catch {
 			if (token !== gameLoadToken) return;
 			this.gameLoading = false;
 			this.gameError =
 				"This game did not load. Check your connection and try again.";
+			requestAnimationFrame(syncPlayer);
 		}
 	};
 
 	const openGame = (game: GameEntry) => {
 		this.selectedGame = game;
-		requestAnimationFrame(watchStage);
+		requestAnimationFrame(() => {
+			watchStage();
+			syncPlayer();
+		});
 		void loadGame(game);
 	};
 
@@ -567,42 +598,33 @@ const GamesView: Component<
 							<div class="games-player-spacer"></div>
 						</div>
 						<div class="games-stage">
-							{use(this.gameLoading).map((loading) =>
-								loading ? (
-									<div class="games-game-loading">
-										<span class="games-loading-orb"></span>
-										<span>Loading {game.title}...</span>
-									</div>
-								) : null,
-							)}
-							{use(this.gameError).map((gameError) =>
-								gameError ? (
-									<div class="games-game-error">
-										<strong>{game.title} did not load</strong>
-										<span>{gameError}</span>
-										<button type="button" on:click={retryGame}>
-											Try again
-										</button>
-									</div>
-								) : null,
-							)}
-							{use(this.gameFrameHtml).map((html) =>
-								html ? (
-									<div class="games-frame-scale">
-										<iframe
-											class="games-frame"
-											srcdoc={html}
-											title={game.title}
-											allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write"
-											allowfullscreen
-											scrolling="no"
-											on:load={() => {
-												this.gameLoading = false;
-											}}
-										></iframe>
-									</div>
-								) : null,
-							)}
+							<div class="games-game-loading">
+								<span class="games-loading-orb"></span>
+								<span>Loading {game.title}...</span>
+							</div>
+							<div class="games-game-error" hidden>
+								<strong>{game.title} did not load</strong>
+								<span></span>
+								<button type="button" on:click={retryGame}>
+									Try again
+								</button>
+							</div>
+							<div class="games-frame-scale">
+								<iframe
+									class="games-frame"
+									title={game.title}
+									allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write"
+									allowfullscreen
+									scrolling="no"
+									on:load={(e: Event) => {
+										const frame = e.currentTarget as HTMLIFrameElement;
+										if (frame.getAttribute("srcdoc")) {
+											this.gameLoading = false;
+											syncPlayer();
+										}
+									}}
+								></iframe>
+							</div>
 						</div>
 					</div>
 				);
@@ -1111,6 +1133,10 @@ GamesView.style = css`
 	.games-game-loading .games-loading-orb {
 		width: 26px;
 		height: 26px;
+	}
+	.games-game-loading[hidden],
+	.games-game-error[hidden] {
+		display: none;
 	}
 	.games-game-error {
 		position: absolute;
