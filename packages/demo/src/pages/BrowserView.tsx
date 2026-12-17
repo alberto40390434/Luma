@@ -35,6 +35,21 @@ function navigateTo(input: string) {
 	browserState.frame?.go(url);
 }
 
+function buildHomepageDataUrl() {
+	const realHomepage = homepage.replaceAll(
+		"{{SEARCH_ENGINE}}",
+		getSearchEngineLabel(demoSettingsStore.searchEngine),
+	);
+	return `data:text/html;base64,${btoa(realHomepage)}`;
+}
+
+function goHome() {
+	browserState.url = demoSettingsStore.homeUrl;
+	if (browserState.frame?.element) {
+		browserState.frame.element.src = buildHomepageDataUrl();
+	}
+}
+
 export const Omnibox: Component = function (cx) {
 	return (
 		<form
@@ -45,10 +60,21 @@ export const Omnibox: Component = function (cx) {
 			}}
 		>
 			<div class="browser-omnibox-shell">
-				<div class="omnibox-nav" aria-hidden="true">
+				<div class="omnibox-nav">
 					<button
 						type="button"
 						class="nav-btn"
+						title="Home"
+						aria-label="Home"
+						on:click={goHome}
+					>
+						<span class="material-symbols-outlined">home</span>
+					</button>
+					<button
+						type="button"
+						class="nav-btn"
+						title="Back"
+						aria-label="Back"
 						on:click={() => browserState.frame?.back()}
 					>
 						<span class="material-symbols-outlined">arrow_back</span>
@@ -56,6 +82,8 @@ export const Omnibox: Component = function (cx) {
 					<button
 						type="button"
 						class="nav-btn"
+						title="Forward"
+						aria-label="Forward"
 						on:click={() => browserState.frame?.forward()}
 					>
 						<span class="material-symbols-outlined">arrow_forward</span>
@@ -63,6 +91,8 @@ export const Omnibox: Component = function (cx) {
 					<button
 						type="button"
 						class="nav-btn"
+						title="Reload"
+						aria-label="Reload"
 						on:click={() => browserState.frame?.reload()}
 					>
 						<span class="material-symbols-outlined">refresh</span>
@@ -187,11 +217,7 @@ const BrowserView: Component<
 		browserState.frame = controller.createFrame(this.frameel, {
 			plugins: [cachePlugin, urlWatcher, catchEscapedLinks, sameTab],
 		});
-		const realHomepage = homepage.replaceAll(
-			"{{SEARCH_ENGINE}}",
-			getSearchEngineLabel(demoSettingsStore.searchEngine),
-		);
-		this.frameel.src = `data:text/html;base64,${btoa(realHomepage)}`;
+		this.frameel.src = buildHomepageDataUrl();
 
 		const postSearchEngine = (engine = demoSettingsStore.searchEngine) => {
 			this.frameel.contentWindow?.postMessage(
