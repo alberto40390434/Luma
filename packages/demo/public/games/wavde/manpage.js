@@ -132,21 +132,8 @@
   }
 
   function autoOpen(id, tplId) {
+    // Luma: keep the manual button, but do not cover the game on first load.
     if (!id) return;
-    const key = LS_PREFIX + id;
-    try {
-      if (localStorage.getItem(key)) return;
-      localStorage.setItem(key, "1");
-    } catch (e) { /* storage disabled → open anyway, don't remember */ }
-    const trigger = document.querySelector(
-      '.man-trigger[data-man="' + cssEscape(id) + '"]'
-    );
-    if (trigger) {
-      openFromTrigger(trigger);
-    } else if (tplId) {
-      const tpl = document.getElementById(tplId);
-      if (tpl) open({ title: id.toUpperCase() + "(1)", content: tpl });
-    }
   }
 
   function escapeHtml(s) {
