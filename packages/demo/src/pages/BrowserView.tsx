@@ -206,23 +206,11 @@ const BrowserView: Component<
 	{},
 	{
 		frameel: HTMLIFrameElement;
+		proxyError: string;
 	}
 > = function (cx) {
+	this.proxyError ??= "";
 	cx.mount = async () => {
-		await controller.wait();
-
-		let urlWatcher = new UrlWatcherPlugin((url) => {
-			browserState.url = url;
-		});
-		let catchEscapedLinks = new CatchEscapedLinksPlugin(
-			(url) =>
-				new URL(`./?goto=${encodeURIComponent(url.href)}`, location.href),
-		);
-		let sameTab = new SameTabPlugin((url) => navigateTo(url));
-		browserState.frame = controller.createFrame(this.frameel, {
-			plugins: [cachePlugin, urlWatcher, catchEscapedLinks, sameTab],
-		});
-
 		const postHomePreferences = (
 			engine = demoSettingsStore.searchEngine,
 			background = demoSettingsStore.background,
@@ -264,7 +252,6 @@ const BrowserView: Component<
 			if (this.frameel.src.startsWith("data:")) postHomePreferences();
 			else syncFrameCursor();
 		});
-
 		window.addEventListener("message", (event) => {
 			if (event.source !== this.frameel.contentWindow) return;
 			if (
@@ -276,12 +263,36 @@ const BrowserView: Component<
 			navigateTo(event.data.query);
 		});
 
+		// Show the home page even if the browser proxy cannot start.
 		this.frameel.src = buildHomepageDataUrl();
 
-		let goto = new URL(location.href).searchParams.get("goto");
-		if (goto) {
-			navigateTo(goto);
-			history.replaceState(null, "", location.href.split("?")[0]);
+		try {
+			if (!controller) {
+				throw new Error("The Luma Worker did not start.");
+			}
+			await controller.wait();
+
+			let urlWatcher = new UrlWatcherPlugin((url) => {
+				browserState.url = url;
+			});
+			let catchEscapedLinks = new CatchEscapedLinksPlugin(
+				(url) =>
+					new URL(`./?goto=${encodeURIComponent(url.href)}`, location.href),
+			);
+			let sameTab = new SameTabPlugin((url) => navigateTo(url));
+			browserState.frame = controller.createFrame(this.frameel, {
+				plugins: [cachePlugin, urlWatcher, catchEscapedLinks, sameTab],
+			});
+
+			let goto = new URL(location.href).searchParams.get("goto");
+			if (goto) {
+				navigateTo(goto);
+				history.replaceState(null, "", location.href.split("?")[0]);
+			}
+		} catch (error) {
+			console.error("Browser proxy failed to start:", error);
+			this.proxyError =
+				"The browser proxy could not start on this device. The Games tab still works. Check that service workers are allowed, then reload.";
 		}
 	};
 
@@ -291,6 +302,17 @@ const BrowserView: Component<
 				(active) => `tab-panel browser-view ${active ? "active" : ""}`,
 			)}
 		>
+			{use(this.proxyError).map((error) =>
+				error ? (
+					<div class="browser-proxy-error">
+						<strong>Browser proxy did not start</strong>
+						<span>{error}</span>
+						<button type="button" on:click={() => location.reload()}>
+							Reload
+						</button>
+					</div>
+				) : null,
+			)}
 			<iframe this={use(this.frameel)}></iframe>
 		</div>
 	);
@@ -298,6 +320,7 @@ const BrowserView: Component<
 
 BrowserView.style = css`
 	:scope {
+		position: relative;
 		flex: 1;
 		width: 100%;
 		min-width: 0;
@@ -313,6 +336,47 @@ BrowserView.style = css`
 		background: white;
 		flex: 1;
 		border: none;
+	}
+	.browser-proxy-error {
+		position: absolute;
+		left: 50%;
+		bottom: 18px;
+		transform: translateX(-50%);
+		z-index: 5;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 7px;
+		box-sizing: border-box;
+		width: min(520px, calc(100% - 32px));
+		padding: 13px 16px;
+		border: 1px solid rgba(217, 119, 87, 0.5);
+		border-radius: 14px;
+		background: rgba(18, 12, 10, 0.95);
+		color: #d6d6d6;
+		font-size: 0.82rem;
+		line-height: 1.45;
+		text-align: center;
+	}
+	.browser-proxy-error strong {
+		color: #ffffff;
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+	.browser-proxy-error button {
+		padding: 0.48em 1.1em;
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-radius: 999px;
+		background: #0a0a0a;
+		color: #ffffff;
+		font: inherit;
+		font-size: 0.78rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.browser-proxy-error button:hover {
+		border-color: rgba(255, 255, 255, 0.35);
+		background: #141414;
 	}
 `;
 

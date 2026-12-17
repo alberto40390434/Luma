@@ -611,7 +611,7 @@ const GamesView: Component<
 			if (token !== gameLoadToken) return;
 			this.gameLoading = false;
 			this.gameError =
-				"This game did not load. Check your connection and try again.";
+				"This game did not load. It may be blocked on this network, or your connection dropped.";
 			requestAnimationFrame(syncPlayer);
 		}
 	};
