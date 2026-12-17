@@ -235,7 +235,7 @@ const SettingsView: Component<
 			</label>
 
 			<label class="field checkbox-field">
-				<span class="label">Custom crosshair</span>
+				<span class="label">Custom cursor</span>
 				<span class="checkbox-row">
 					<input
 						type="checkbox"
@@ -244,13 +244,9 @@ const SettingsView: Component<
 							this.customCursorInput = (e.target as HTMLInputElement).checked;
 						}}
 					/>
-					<span>
-						Use the Luma crosshair cursor in the app and browser pages.
-					</span>
+					<span>Use the Luma orb cursor in the app and browser pages.</span>
 				</span>
-				<span class="hint">
-					Minimal white ticks and a soft glow with a Luma orange center dot.
-				</span>
+				<span class="hint">A smooth white and orange glowing ball.</span>
 			</label>
 
 			<label class="field">

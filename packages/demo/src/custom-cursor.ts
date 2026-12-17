@@ -1,6 +1,6 @@
 import { demoSettingsStore } from "./store";
 
-const CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6.5" fill="#d97757" fill-opacity="0.14"/><path d="M16 2.5V8M16 24V29.5M2.5 16H8M24 16H29.5" stroke="#000000" stroke-opacity="0.55" stroke-width="3.8" stroke-linecap="round"/><path d="M16 2.5V8M16 24V29.5M2.5 16H8M24 16H29.5" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="16" r="3.3" fill="#000000" fill-opacity="0.5"/><circle cx="16" cy="16" r="2.2" fill="#d97757"/></svg>`;
+const CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><defs><radialGradient id="luma-cursor-orb" cx="38%" cy="34%" r="72%"><stop offset="0%" stop-color="#ffffff"/><stop offset="34%" stop-color="#fff0e8"/><stop offset="68%" stop-color="#f5aa8a"/><stop offset="100%" stop-color="#d97757"/></radialGradient><radialGradient id="luma-cursor-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#d97757" stop-opacity="0.38"/><stop offset="55%" stop-color="#d97757" stop-opacity="0.14"/><stop offset="100%" stop-color="#d97757" stop-opacity="0"/></radialGradient></defs><circle cx="16" cy="16" r="12" fill="url(#luma-cursor-glow)"/><circle cx="16" cy="16" r="6.3" fill="url(#luma-cursor-orb)" stroke="#000000" stroke-opacity="0.3" stroke-width="0.8"/></svg>`;
 const CURSOR_HIDE_RULE = "html, html * { cursor: none !important; }";
 const OVERLAY_STYLE_ID = "luma-cursor-overlay-style";
 const HIDE_STYLE_ID = "luma-cursor-style";
