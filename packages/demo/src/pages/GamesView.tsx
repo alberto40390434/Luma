@@ -1,17 +1,11 @@
 import { css, type Component } from "dreamland/core";
 
-const GAME_FEED_URL =
-	"https://rss.gamemonetize.com/rssfeed.php?format=json&category=All&type=html5&popularity=mostplayed&company=All&amount=All";
-const ROCKET_GAMES_URL = "./rocket-games.json";
-const GAMES_CACHE_KEY = "luma-demo-games-v2";
+const LOCAL_GAMES_URL = "./local-games.json";
 const GAME_MUTE_KEY = "luma-demo-games-muted";
-const GAMES_CACHE_TTL = 1000 * 60 * 60 * 12;
 const PAGE_SIZE = 48;
 
 let stageElement: HTMLElement | null = null;
 let stageObserver: ResizeObserver | null = null;
-
-type GameSource = "gamemonetize" | "rocketgames";
 
 type GameEntry = {
 	id: string;
@@ -22,7 +16,6 @@ type GameEntry = {
 	thumb: string;
 	width: number;
 	height: number;
-	source: GameSource;
 };
 
 type RawGame = {
@@ -34,19 +27,17 @@ type RawGame = {
 	thumb?: string;
 	width?: string | number;
 	height?: string | number;
-	source?: string;
 };
 
-type GamesCache = {
-	version: number;
-	savedAt: number;
-	games: GameEntry[];
-};
+function clearOldGamesCache() {
+	try {
+		localStorage.removeItem("luma-demo-games-v1");
+		localStorage.removeItem("luma-demo-games-v2");
+	} catch {}
+}
+clearOldGamesCache();
 
-function normalizeGames(
-	raw: unknown,
-	defaultSource: GameSource = "gamemonetize",
-): GameEntry[] {
+function normalizeGames(raw: unknown): GameEntry[] {
 	if (!Array.isArray(raw)) return [];
 	const seen = new Set<string>();
 	const games: GameEntry[] = [];
@@ -54,16 +45,12 @@ function normalizeGames(
 		const entry = item as RawGame;
 		const title = String(entry?.title ?? "").trim();
 		const url = String(entry?.url ?? "").trim();
-		if (!title || !/^https?:\/\//i.test(url)) continue;
+		if (!title || !url || /^(?:javascript|data|vbscript):/i.test(url)) continue;
 		const id = String(entry?.id ?? url);
 		if (seen.has(id)) continue;
 		seen.add(id);
 		const width = Number(entry?.width);
 		const height = Number(entry?.height);
-		const source: GameSource =
-			entry?.source === "rocketgames" || defaultSource === "rocketgames"
-				? "rocketgames"
-				: "gamemonetize";
 		games.push({
 			id,
 			title,
@@ -73,45 +60,9 @@ function normalizeGames(
 			thumb: String(entry?.thumb ?? "").trim(),
 			width: Number.isFinite(width) && width > 0 ? width : 800,
 			height: Number.isFinite(height) && height > 0 ? height : 600,
-			source,
 		});
 	}
 	return games;
-}
-
-function readGamesCache(): GamesCache | null {
-	try {
-		const raw = localStorage.getItem(GAMES_CACHE_KEY);
-		if (!raw) return null;
-		const parsed = JSON.parse(raw) as Partial<GamesCache>;
-		if (
-			parsed?.version !== 2 ||
-			typeof parsed.savedAt !== "number" ||
-			!Array.isArray(parsed.games) ||
-			!parsed.games.length
-		) {
-			return null;
-		}
-		return {
-			version: 2,
-			savedAt: parsed.savedAt,
-			games: normalizeGames(parsed.games),
-		};
-	} catch {
-		return null;
-	}
-}
-
-function writeGamesCache(games: GameEntry[]) {
-	try {
-		const payload: GamesCache = {
-			version: 2,
-			savedAt: Date.now(),
-			games,
-		};
-		localStorage.removeItem("luma-demo-games-v1");
-		localStorage.setItem(GAMES_CACHE_KEY, JSON.stringify(payload));
-	} catch {}
 }
 
 function readMutedPreference() {
@@ -128,20 +79,14 @@ function writeMutedPreference(muted: boolean) {
 	} catch {}
 }
 
-async function fetchGameMonetizeGames() {
-	const response = await fetch(GAME_FEED_URL, { cache: "no-store" });
+async function fetchLocalGames() {
+	const response = await fetch(`${LOCAL_GAMES_URL}?t=${Date.now()}`, {
+		cache: "no-store",
+	});
 	if (!response.ok) {
-		throw new Error(`Game feed returned ${response.status}`);
+		throw new Error(`Game list returned ${response.status}`);
 	}
-	return normalizeGames(await response.json(), "gamemonetize");
-}
-
-async function fetchRocketGames() {
-	const response = await fetch(ROCKET_GAMES_URL);
-	if (!response.ok) {
-		throw new Error(`Classic catalog returned ${response.status}`);
-	}
-	return normalizeGames(await response.json(), "rocketgames");
+	return normalizeGames(await response.json());
 }
 
 function getCategories(games: GameEntry[]) {
@@ -467,43 +412,19 @@ const GamesView: Component<
 
 	const loadGames = async () => {
 		if (this.loading) return;
-		const cached = readGamesCache();
-		if (cached) {
-			this.games = cached.games;
-			this.loaded = true;
-			this.error = "";
-			if (Date.now() - cached.savedAt < GAMES_CACHE_TTL) {
-				this.loading = false;
-				return;
-			}
-		}
 		this.loading = this.games.length === 0;
 		this.error = "";
-		const existing = this.games;
-		const results = await Promise.allSettled([
-			fetchGameMonetizeGames(),
-			fetchRocketGames(),
-		]);
-		const pick = (index: number, source: GameSource) => {
-			const result = results[index];
-			if (result.status === "fulfilled" && result.value.length) {
-				return result.value;
-			}
-			return existing.filter((game) => game.source === source);
-		};
-		const games = [...pick(0, "gamemonetize"), ...pick(1, "rocketgames")];
-		this.loading = false;
-		if (!games.length) {
-			if (!existing.length) {
+		try {
+			const games = await fetchLocalGames();
+			this.games = games;
+			this.loaded = true;
+			this.loading = false;
+		} catch {
+			this.loading = false;
+			if (!this.games.length) {
 				this.error =
 					"Could not load the game library. Check your connection and try again.";
 			}
-			return;
-		}
-		this.games = games;
-		this.loaded = true;
-		if (results.some((result) => result.status === "fulfilled")) {
-			writeGamesCache(games);
 		}
 	};
 
@@ -598,12 +519,13 @@ const GamesView: Component<
 		this.gameFrameHtml = "";
 		requestAnimationFrame(syncPlayer);
 		try {
-			const response = await fetch(game.url);
+			const gameUrl = new URL(game.url, location.href).href;
+			const response = await fetch(gameUrl);
 			if (!response.ok) {
 				throw new Error(`Game returned ${response.status}`);
 			}
 			const html = await response.text();
-			const cleanHtml = buildCleanGameHtml(html, game.url, this.muted);
+			const cleanHtml = buildCleanGameHtml(html, gameUrl, this.muted);
 			if (token !== gameLoadToken) return;
 			this.gameFrameHtml = cleanHtml;
 			requestAnimationFrame(syncPlayer);
@@ -652,10 +574,8 @@ const GamesView: Component<
 							</p>
 						</div>
 						<span class="games-count">
-							{use(this.games).map((games) =>
-								games.length
-									? `${games.length.toLocaleString()} games`
-									: "Free games",
+							{use(this.games).map(
+								(games) => `${games.length.toLocaleString()} games`,
 							)}
 						</span>
 					</div>
@@ -732,6 +652,14 @@ const GamesView: Component<
 								</div>
 							);
 						}
+						if (!games.length) {
+							return (
+								<div class="games-empty">
+									<span class="games-empty-title">No games yet</span>
+									<p>New games will show up here after they are added.</p>
+								</div>
+							);
+						}
 						const filtered = filterGames(games, query, category);
 						if (!filtered.length) {
 							return (
@@ -755,9 +683,6 @@ const GamesView: Component<
 									<span>
 										Showing {visible.length.toLocaleString()} of{" "}
 										{filtered.length.toLocaleString()} games
-									</span>
-									<span class="games-results-credit">
-										Game catalogs by GameMonetize and RocketGames
 									</span>
 								</div>
 								<div class="games-grid">
