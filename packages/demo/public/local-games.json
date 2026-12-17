@@ -1,15 +1,5 @@
 [
 	{
-		"id": "1on1tennis",
-		"title": "1 On 1 Tennis",
-		"category": "Sports",
-		"tags": "sports",
-		"url": "./games/1on1tennis.html",
-		"thumb": "./games/images/icon.png",
-		"width": 1280,
-		"height": 720
-	},
-	{
 		"id": "asmallworldcup",
 		"title": "A Small World Cup",
 		"category": "Sports",
@@ -3020,26 +3010,6 @@
 		"height": 720
 	},
 	{
-		"id": "gta",
-		"title": "GTA I",
-		"category": "Action",
-		"tags": "action",
-		"url": "./games/gta.html",
-		"thumb": "./games/images/icon.png",
-		"width": 1280,
-		"height": 720
-	},
-	{
-		"id": "vicecity",
-		"title": "GTA Vice City",
-		"category": "Skill",
-		"tags": "skill",
-		"url": "./games/vicecity.html",
-		"thumb": "./games/images/icon.png",
-		"width": 1280,
-		"height": 720
-	},
-	{
 		"id": "guesstheiranswer",
 		"title": "Guess Their Answer",
 		"category": "Skill",
@@ -4426,16 +4396,6 @@
 		"tags": "skill",
 		"url": "./games/omori.html",
 		"thumb": "./games/images/omori.png",
-		"width": 1280,
-		"height": 720
-	},
-	{
-		"id": "onepiecefighting",
-		"title": "One Piece Fighting",
-		"category": "Action",
-		"tags": "action",
-		"url": "./games/onepiecefighting.html",
-		"thumb": "./games/images/icon.png",
 		"width": 1280,
 		"height": 720
 	},
@@ -5930,16 +5890,6 @@
 		"height": 720
 	},
 	{
-		"id": "telekinesisdrive",
-		"title": "Telekinesis Drive",
-		"category": "Action",
-		"tags": "action",
-		"url": "./games/telekinesisdrive.html",
-		"thumb": "./games/images/icon.png",
-		"width": 1280,
-		"height": 720
-	},
-	{
 		"id": "templerun2",
 		"title": "Temple Run 2",
 		"category": "Skill",
@@ -7035,6 +6985,16 @@
 		"category": "Skill",
 		"tags": "skill",
 		"url": "./games/1on1soccer.html",
+		"thumb": "",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "1on1tennis",
+		"title": "1 On 1 Tennis",
+		"category": "Sports",
+		"tags": "sports",
+		"url": "./games/1on1tennis.html",
 		"thumb": "",
 		"width": 1280,
 		"height": 720
@@ -8440,11 +8400,41 @@
 		"height": 720
 	},
 	{
+		"id": "gta",
+		"title": "GTA I",
+		"category": "Action",
+		"tags": "action",
+		"url": "./games/gta.html",
+		"thumb": "",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "vicecity",
+		"title": "GTA Vice City",
+		"category": "Skill",
+		"tags": "skill",
+		"url": "./games/vicecity.html",
+		"thumb": "",
+		"width": 1280,
+		"height": 720
+	},
+	{
 		"id": "haroldsbadday",
 		"title": "Harolds Bad Day",
 		"category": "Skill",
 		"tags": "skill",
 		"url": "./games/Haroldsbadday.html",
+		"thumb": "",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "onepiecefighting",
+		"title": "One Piece Fighting",
+		"category": "Action",
+		"tags": "action",
+		"url": "./games/onepiecefighting.html",
 		"thumb": "",
 		"width": 1280,
 		"height": 720
@@ -8465,6 +8455,16 @@
 		"category": "Skill",
 		"tags": "skill",
 		"url": "./games/retrobowl.html",
+		"thumb": "",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "telekinesisdrive",
+		"title": "Telekinesis Drive",
+		"category": "Action",
+		"tags": "action",
+		"url": "./games/telekinesisdrive.html",
 		"thumb": "",
 		"width": 1280,
 		"height": 720
