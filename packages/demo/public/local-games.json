@@ -1,1 +1,1302 @@
-[]
+[
+	{
+		"id": "bt-2048",
+		"title": "2048",
+		"category": "Puzzle",
+		"tags": "numbers,merge,sliding,classic,bytenimble",
+		"url": "./games/bytenimble/2048/index.html",
+		"thumb": "./games/bytenimble/screenshots/2048.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-board-game",
+		"title": "Tic-Tac-Toe",
+		"category": "Board",
+		"tags": "tic tac toe,xo,classic,bytenimble",
+		"url": "./games/bytenimble/board-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/board-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-breakout",
+		"title": "Brick Burst",
+		"category": "Arcade",
+		"tags": "brick breaker,breakout,paddle,ball,bytenimble",
+		"url": "./games/bytenimble/breakout/index.html",
+		"thumb": "./games/bytenimble/screenshots/breakout.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-card-game",
+		"title": "Golf Solitaire",
+		"category": "Card",
+		"tags": "solitaire,cards,classic,bytenimble",
+		"url": "./games/bytenimble/card-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/card-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-casino-games",
+		"title": "Reel Rush",
+		"category": "Casual",
+		"tags": "slots,machine,luck,credits,bytenimble",
+		"url": "./games/bytenimble/casino-games/index.html",
+		"thumb": "./games/bytenimble/screenshots/casino-games.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-clicker-game",
+		"title": "Bolt Workshop",
+		"category": "Idle",
+		"tags": "clicker,idle,upgrade,incremental,bytenimble",
+		"url": "./games/bytenimble/clicker-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/clicker-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-drag-and-drop-game",
+		"title": "Sort It Out",
+		"category": "Puzzle",
+		"tags": "sorting,drag and drop,brain,bytenimble",
+		"url": "./games/bytenimble/drag-and-drop-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/drag-and-drop-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-dress-up-game",
+		"title": "Wardrobe Studio",
+		"category": "Casual",
+		"tags": "dress up,fashion,style,creative,bytenimble",
+		"url": "./games/bytenimble/dress-up-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/dress-up-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-endless-runner",
+		"title": "Sprint Bot",
+		"category": "Action",
+		"tags": "runner,endless,jump,dodge,bytenimble",
+		"url": "./games/bytenimble/endless-runner/index.html",
+		"thumb": "./games/bytenimble/screenshots/endless-runner.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-game-of-life",
+		"title": "Conway's Game of Life",
+		"category": "Simulation",
+		"tags": "cells,automata,sandbox,simulation,bytenimble",
+		"url": "./games/bytenimble/game-of-life/index.html",
+		"thumb": "./games/bytenimble/screenshots/game-of-life.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-match-3",
+		"title": "Gem Swap",
+		"category": "Puzzle",
+		"tags": "match 3,gem,candy,swap,bytenimble",
+		"url": "./games/bytenimble/match-3/index.html",
+		"thumb": "./games/bytenimble/screenshots/match-3.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-maze-game",
+		"title": "Maze Dash",
+		"category": "Puzzle",
+		"tags": "maze,runner,labyrinth,bytenimble",
+		"url": "./games/bytenimble/maze-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/maze-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-memory-game",
+		"title": "Memory Match",
+		"category": "Puzzle",
+		"tags": "cards,memory,pairs,matching,bytenimble",
+		"url": "./games/bytenimble/memory-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/memory-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-platformer",
+		"title": "Leaf Leap",
+		"category": "Platformer",
+		"tags": "jump,platform,leaf,bytenimble",
+		"url": "./games/bytenimble/platformer/index.html",
+		"thumb": "./games/bytenimble/screenshots/platformer.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-pong",
+		"title": "Paddle Duel",
+		"category": "Arcade",
+		"tags": "pong,paddle,table tennis,classic,bytenimble",
+		"url": "./games/bytenimble/pong/index.html",
+		"thumb": "./games/bytenimble/screenshots/pong.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-puzzle-game",
+		"title": "Slide 15",
+		"category": "Puzzle",
+		"tags": "sliding puzzle,tiles,15 puzzle,bytenimble",
+		"url": "./games/bytenimble/puzzle-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/puzzle-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-quiz-game",
+		"title": "Quick Quiz",
+		"category": "Quiz",
+		"tags": "trivia,questions,quiz,brain,bytenimble",
+		"url": "./games/bytenimble/quiz-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/quiz-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-racing-game",
+		"title": "Sunset Sprint",
+		"category": "Racing",
+		"tags": "car,race,driving,highway,bytenimble",
+		"url": "./games/bytenimble/racing-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/racing-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-snake",
+		"title": "Snake",
+		"category": "Arcade",
+		"tags": "classic,snake,grow,retro,bytenimble",
+		"url": "./games/bytenimble/snake/index.html",
+		"thumb": "./games/bytenimble/screenshots/snake.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-space-shooter",
+		"title": "Nova Patrol",
+		"category": "Shooter",
+		"tags": "space,shooter,spaceship,arcade,bytenimble",
+		"url": "./games/bytenimble/space-shooter/index.html",
+		"thumb": "./games/bytenimble/screenshots/space-shooter.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-sports-game",
+		"title": "Buzzer Hoops",
+		"category": "Sports",
+		"tags": "basketball,hoops,sports,archery,bytenimble",
+		"url": "./games/bytenimble/sports-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/sports-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-tetris",
+		"title": "Block Drop",
+		"category": "Puzzle",
+		"tags": "tetris,blocks,falling,lines,classic,bytenimble",
+		"url": "./games/bytenimble/tetris/index.html",
+		"thumb": "./games/bytenimble/screenshots/tetris.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-tower-defense",
+		"title": "Grove Guard",
+		"category": "Strategy",
+		"tags": "tower defense,strategy,defend,bytenimble",
+		"url": "./games/bytenimble/tower-defense/index.html",
+		"thumb": "./games/bytenimble/screenshots/tower-defense.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-whack-a-mole",
+		"title": "Burrow Bop",
+		"category": "Arcade",
+		"tags": "whack a mole,reflex,timing,classic,bytenimble",
+		"url": "./games/bytenimble/whack-a-mole/index.html",
+		"thumb": "./games/bytenimble/screenshots/whack-a-mole.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "bt-word-game",
+		"title": "Word Search",
+		"category": "Word",
+		"tags": "words,search,letters,puzzle,bytenimble",
+		"url": "./games/bytenimble/word-game/index.html",
+		"thumb": "./games/bytenimble/screenshots/word-game.png",
+		"width": 1024,
+		"height": 768
+	},
+	{
+		"id": "wavde-akari",
+		"title": "Akari",
+		"category": "Puzzle",
+		"tags": "light up,logic,bulbs,wavde",
+		"url": "./games/wavde/akari/index.html",
+		"thumb": "./games/thumbs/wavde-akari.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-battleships",
+		"title": "Battleships",
+		"category": "Board",
+		"tags": "strategy,grid,ai,naval,wavde",
+		"url": "./games/wavde/battleships/index.html",
+		"thumb": "./games/thumbs/wavde-battleships.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-calcudoku",
+		"title": "Calcudoku",
+		"category": "Puzzle",
+		"tags": "math,sudoku,logic,wavde",
+		"url": "./games/wavde/calcudoku/index.html",
+		"thumb": "./games/thumbs/wavde-calcudoku.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-checkers",
+		"title": "Checkers",
+		"category": "Board",
+		"tags": "draughts,classic,ai,wavde",
+		"url": "./games/wavde/checkers/index.html",
+		"thumb": "./games/thumbs/wavde-checkers.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-chess",
+		"title": "Chess",
+		"category": "Board",
+		"tags": "classic,strategy,ai,wavde",
+		"url": "./games/wavde/chess/index.html",
+		"thumb": "./games/thumbs/wavde-chess.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-code-breaker",
+		"title": "Code Breaker",
+		"category": "Puzzle",
+		"tags": "mastermind,logic,deduction,wavde",
+		"url": "./games/wavde/code-breaker/index.html",
+		"thumb": "./games/thumbs/wavde-code-breaker.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-connect-four",
+		"title": "Connect Four",
+		"category": "Board",
+		"tags": "four in a row,classic,ai,wavde",
+		"url": "./games/wavde/connect-four/index.html",
+		"thumb": "./games/thumbs/wavde-connect-four.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-dots-and-boxes",
+		"title": "Dots and Boxes",
+		"category": "Board",
+		"tags": "boxes,strategy,classic,wavde",
+		"url": "./games/wavde/dots-and-boxes/index.html",
+		"thumb": "./games/thumbs/wavde-dots-and-boxes.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-freecell",
+		"title": "FreeCell",
+		"category": "Card",
+		"tags": "solitaire,cards,classic,wavde",
+		"url": "./games/wavde/freecell/index.html",
+		"thumb": "./games/thumbs/wavde-freecell.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-futoshiki",
+		"title": "Futoshiki",
+		"category": "Puzzle",
+		"tags": "logic,inequality,numbers,wavde",
+		"url": "./games/wavde/futoshiki/index.html",
+		"thumb": "./games/thumbs/wavde-futoshiki.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-gomoku",
+		"title": "Gomoku",
+		"category": "Board",
+		"tags": "five in a row,strategy,wavde",
+		"url": "./games/wavde/gomoku/index.html",
+		"thumb": "./games/thumbs/wavde-gomoku.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-hashi",
+		"title": "Hashi",
+		"category": "Puzzle",
+		"tags": "bridges,logic,islands,wavde",
+		"url": "./games/wavde/hashi/index.html",
+		"thumb": "./games/thumbs/wavde-hashi.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-hex",
+		"title": "Hex",
+		"category": "Board",
+		"tags": "hexagons,strategy,wavde",
+		"url": "./games/wavde/hex/index.html",
+		"thumb": "./games/thumbs/wavde-hex.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-hitori",
+		"title": "Hitori",
+		"category": "Puzzle",
+		"tags": "logic,shading,numbers,wavde",
+		"url": "./games/wavde/hitori/index.html",
+		"thumb": "./games/thumbs/wavde-hitori.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-jigsaw-sudoku",
+		"title": "Jigsaw Sudoku",
+		"category": "Puzzle",
+		"tags": "sudoku,logic,numbers,wavde",
+		"url": "./games/wavde/jigsaw-sudoku/index.html",
+		"thumb": "./games/thumbs/wavde-jigsaw-sudoku.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-kakuro",
+		"title": "Kakuro",
+		"category": "Puzzle",
+		"tags": "cross sums,math,logic,wavde",
+		"url": "./games/wavde/kakuro/index.html",
+		"thumb": "./games/thumbs/wavde-kakuro.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-klondike",
+		"title": "Klondike",
+		"category": "Card",
+		"tags": "solitaire,cards,classic,wavde",
+		"url": "./games/wavde/klondike/index.html",
+		"thumb": "./games/thumbs/wavde-klondike.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-lights-out",
+		"title": "Lights Out",
+		"category": "Puzzle",
+		"tags": "toggle,logic,brain,wavde",
+		"url": "./games/wavde/lights-out/index.html",
+		"thumb": "./games/thumbs/wavde-lights-out.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-lits",
+		"title": "LITS",
+		"category": "Puzzle",
+		"tags": "tetromino,logic,shading,wavde",
+		"url": "./games/wavde/lits/index.html",
+		"thumb": "./games/thumbs/wavde-lits.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-mancala",
+		"title": "Mancala",
+		"category": "Board",
+		"tags": "kalah,seeds,classic,wavde",
+		"url": "./games/wavde/mancala/index.html",
+		"thumb": "./games/thumbs/wavde-mancala.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-mini-sudoku",
+		"title": "Mini Sudoku",
+		"category": "Puzzle",
+		"tags": "sudoku,logic,numbers,wavde",
+		"url": "./games/wavde/mini-sudoku/index.html",
+		"thumb": "./games/thumbs/wavde-mini-sudoku.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-morris",
+		"title": "Nine Men's Morris",
+		"category": "Board",
+		"tags": "nine men's morris,strategy,classic,wavde",
+		"url": "./games/wavde/morris/index.html",
+		"thumb": "./games/thumbs/wavde-morris.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-nonogram",
+		"title": "Nonogram",
+		"category": "Puzzle",
+		"tags": "picross,paint,logic,wavde",
+		"url": "./games/wavde/nonogram/index.html",
+		"thumb": "./games/thumbs/wavde-nonogram.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-norinori",
+		"title": "Norinori",
+		"category": "Puzzle",
+		"tags": "dominoes,logic,shading,wavde",
+		"url": "./games/wavde/norinori/index.html",
+		"thumb": "./games/thumbs/wavde-norinori.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-nurikabe",
+		"title": "Nurikabe",
+		"category": "Puzzle",
+		"tags": "islands,logic,shading,wavde",
+		"url": "./games/wavde/nurikabe/index.html",
+		"thumb": "./games/thumbs/wavde-nurikabe.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-patches",
+		"title": "Patches",
+		"category": "Puzzle",
+		"tags": "rectangles,logic,area,wavde",
+		"url": "./games/wavde/patches/index.html",
+		"thumb": "./games/thumbs/wavde-patches.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-queens",
+		"title": "Queens",
+		"category": "Puzzle",
+		"tags": "logic,grid,queens,wavde",
+		"url": "./games/wavde/queens/index.html",
+		"thumb": "./games/thumbs/wavde-queens.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-reversi",
+		"title": "Reversi",
+		"category": "Board",
+		"tags": "othello,discs,strategy,wavde",
+		"url": "./games/wavde/reversi/index.html",
+		"thumb": "./games/thumbs/wavde-reversi.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-second-look",
+		"title": "Second Look",
+		"category": "Puzzle",
+		"tags": "spot the difference,mystery,memory,wavde",
+		"url": "./games/wavde/second-look/index.html",
+		"thumb": "./games/thumbs/wavde-second-look.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-skyscrapers",
+		"title": "Skyscrapers",
+		"category": "Puzzle",
+		"tags": "logic,numbers,grid,wavde",
+		"url": "./games/wavde/skyscrapers/index.html",
+		"thumb": "./games/thumbs/wavde-skyscrapers.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-slitherlink",
+		"title": "Slitherlink",
+		"category": "Puzzle",
+		"tags": "loop,logic,lines,wavde",
+		"url": "./games/wavde/slitherlink/index.html",
+		"thumb": "./games/thumbs/wavde-slitherlink.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-sokoban",
+		"title": "Sokoban",
+		"category": "Puzzle",
+		"tags": "boxes,pusher,logic,wavde",
+		"url": "./games/wavde/sokoban/index.html",
+		"thumb": "./games/thumbs/wavde-sokoban.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-spider",
+		"title": "Spider Solitaire",
+		"category": "Card",
+		"tags": "solitaire,cards,classic,wavde",
+		"url": "./games/wavde/spider/index.html",
+		"thumb": "./games/thumbs/wavde-spider.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-star-battle",
+		"title": "Star Battle",
+		"category": "Puzzle",
+		"tags": "stars,logic,grid,wavde",
+		"url": "./games/wavde/star-battle/index.html",
+		"thumb": "./games/thumbs/wavde-star-battle.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-tango",
+		"title": "Tango",
+		"category": "Puzzle",
+		"tags": "suns moons,logic,grid,wavde",
+		"url": "./games/wavde/tango/index.html",
+		"thumb": "./games/thumbs/wavde-tango.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-tents",
+		"title": "Tents",
+		"category": "Puzzle",
+		"tags": "camping,logic,grid,wavde",
+		"url": "./games/wavde/tents/index.html",
+		"thumb": "./games/thumbs/wavde-tents.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "wavde-zip",
+		"title": "Zip",
+		"category": "Puzzle",
+		"tags": "path,logic,lines,wavde",
+		"url": "./games/wavde/zip/index.html",
+		"thumb": "./games/thumbs/wavde-zip.svg",
+		"width": 1200,
+		"height": 860
+	},
+	{
+		"id": "littlejs-astroblast",
+		"title": "Astroblast",
+		"category": "Shooter",
+		"tags": "asteroids,space,retro,littlejs",
+		"url": "./games/littlejs/games/astroblast.html",
+		"thumb": "./games/thumbs/littlejs-astroblast.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-homerderby",
+		"title": "Home Run Derby",
+		"category": "Sports",
+		"tags": "baseball,timing,one button,littlejs",
+		"url": "./games/littlejs/games/homerDerby.html",
+		"thumb": "./games/thumbs/littlejs-homerDerby.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-centibug",
+		"title": "Centibug",
+		"category": "Shooter",
+		"tags": "centipede,retro,bug,littlejs",
+		"url": "./games/littlejs/games/centibug.html",
+		"thumb": "./games/thumbs/littlejs-centibug.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-pillars",
+		"title": "Pillars",
+		"category": "Puzzle",
+		"tags": "match three,jewels,falling,littlejs",
+		"url": "./games/littlejs/games/pillars.html",
+		"thumb": "./games/thumbs/littlejs-pillars.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-tankcombat",
+		"title": "Tank Combat",
+		"category": "Shooter",
+		"tags": "tanks,arcade,battle,littlejs",
+		"url": "./games/littlejs/games/tankCombat.html",
+		"thumb": "./games/thumbs/littlejs-tankCombat.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-protector",
+		"title": "Protector",
+		"category": "Shooter",
+		"tags": "aliens,rescue,arcade,littlejs",
+		"url": "./games/littlejs/games/protector.html",
+		"thumb": "./games/thumbs/littlejs-protector.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-dominoes",
+		"title": "Dominoes",
+		"category": "Board",
+		"tags": "tiles,classic,matching,littlejs",
+		"url": "./games/littlejs/games/dominoes.html",
+		"thumb": "./games/thumbs/littlejs-dominoes.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-drpill",
+		"title": "Dr. Pill",
+		"category": "Puzzle",
+		"tags": "dr mario,pills,viruses,falling,littlejs",
+		"url": "./games/littlejs/games/drPill.html",
+		"thumb": "./games/thumbs/littlejs-drPill.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-emojisurvivors",
+		"title": "Emoji Survivors",
+		"category": "Action",
+		"tags": "survivors,horde,upgrade,littlejs",
+		"url": "./games/littlejs/games/emojiSurvivors.html",
+		"thumb": "./games/thumbs/littlejs-emojiSurvivors.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-floppybird",
+		"title": "Floppy Bird",
+		"category": "Arcade",
+		"tags": "flappy bird,tap,pipes,one button,littlejs",
+		"url": "./games/littlejs/games/floppyBird.html",
+		"thumb": "./games/thumbs/littlejs-floppyBird.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-froggit",
+		"title": "Froggit",
+		"category": "Arcade",
+		"tags": "frogger,frog,traffic,river,classic,littlejs",
+		"url": "./games/littlejs/games/froggit.html",
+		"thumb": "./games/thumbs/littlejs-froggit.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-geometryjump",
+		"title": "Geometry Jump",
+		"category": "Arcade",
+		"tags": "geometry dash,jump,rhythm,obstacles,littlejs",
+		"url": "./games/littlejs/games/geometryJump.html",
+		"thumb": "./games/thumbs/littlejs-geometryJump.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-powerwing",
+		"title": "Powerwing",
+		"category": "Action",
+		"tags": "plane,shoot,arcade,littlejs",
+		"url": "./games/littlejs/games/powerwing.html",
+		"thumb": "./games/thumbs/littlejs-powerwing.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-jetdash",
+		"title": "Jetdash",
+		"category": "Arcade",
+		"tags": "jet,boost,dodge,one button,littlejs",
+		"url": "./games/littlejs/games/jetdash.html",
+		"thumb": "./games/thumbs/littlejs-jetdash.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-jouster",
+		"title": "Jouster",
+		"category": "Arcade",
+		"tags": "flap,race,timing,littlejs",
+		"url": "./games/littlejs/games/jouster.html",
+		"thumb": "./games/thumbs/littlejs-jouster.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-boomer",
+		"title": "Boomer",
+		"category": "Arcade",
+		"tags": "bombs,catch,arcade,littlejs",
+		"url": "./games/littlejs/games/boomer.html",
+		"thumb": "./games/thumbs/littlejs-boomer.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-moonlander",
+		"title": "Moon Lander",
+		"category": "Arcade",
+		"tags": "lunar,lander,gravity,classic,littlejs",
+		"url": "./games/littlejs/games/moonLander.html",
+		"thumb": "./games/thumbs/littlejs-moonLander.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-jumpman",
+		"title": "Jumpman",
+		"category": "Platformer",
+		"tags": "mario,platform,jump,stomp,classic,littlejs",
+		"url": "./games/littlejs/games/jumpman.html",
+		"thumb": "./games/thumbs/littlejs-jumpman.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-matchthree",
+		"title": "Match Three",
+		"category": "Puzzle",
+		"tags": "match 3,gems,puzzle,littlejs",
+		"url": "./games/littlejs/games/matchThree.html",
+		"thumb": "./games/thumbs/littlejs-matchThree.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-microracer",
+		"title": "Micro Racer",
+		"category": "Racing",
+		"tags": "cars,race,tracks,littlejs",
+		"url": "./games/littlejs/games/microRacer.html",
+		"thumb": "./games/thumbs/littlejs-microRacer.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-minigolf",
+		"title": "Mini Golf",
+		"category": "Sports",
+		"tags": "golf,putt,aim,littlejs",
+		"url": "./games/littlejs/games/miniGolf.html",
+		"thumb": "./games/thumbs/littlejs-miniGolf.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-missiledefense",
+		"title": "Missile Defense",
+		"category": "Arcade",
+		"tags": "missile command,cities,defense,retro,littlejs",
+		"url": "./games/littlejs/games/missileDefense.html",
+		"thumb": "./games/thumbs/littlejs-missileDefense.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-moonbuggy",
+		"title": "Moonbuggy",
+		"category": "Action",
+		"tags": "moon,rover,shoot,aliens,littlejs",
+		"url": "./games/littlejs/games/moonbuggy.html",
+		"thumb": "./games/thumbs/littlejs-moonbuggy.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-mrdrill",
+		"title": "Drillman",
+		"category": "Arcade",
+		"tags": "dig,drill,air,arcade,littlejs",
+		"url": "./games/littlejs/games/mrDrill.html",
+		"thumb": "./games/thumbs/littlejs-mrDrill.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-orbitswarm",
+		"title": "OrbitSwarm",
+		"category": "Strategy",
+		"tags": "space,ships,conquer,strategy,littlejs",
+		"url": "./games/littlejs/games/orbitswarm.html",
+		"thumb": "./games/thumbs/littlejs-orbitswarm.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-pucman",
+		"title": "Maze Munch",
+		"category": "Arcade",
+		"tags": "pacman,maze,dots,ghosts,classic,littlejs",
+		"url": "./games/littlejs/games/pucMan.html",
+		"thumb": "./games/thumbs/littlejs-pucMan.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-pegball",
+		"title": "Pegball",
+		"category": "Puzzle",
+		"tags": "pegs,aim,drop,mastermind,littlejs",
+		"url": "./games/littlejs/games/pegball.html",
+		"thumb": "./games/thumbs/littlejs-pegball.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-pinball",
+		"title": "Pinball",
+		"category": "Arcade",
+		"tags": "pinball,flippers,arcade,classic,littlejs",
+		"url": "./games/littlejs/games/pinball.html",
+		"thumb": "./games/thumbs/littlejs-pinball.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-plinko",
+		"title": "Plinker",
+		"category": "Arcade",
+		"tags": "plinko,pegs,drop,chips,littlejs",
+		"url": "./games/littlejs/games/plinko.html",
+		"thumb": "./games/thumbs/littlejs-plinko.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-speedway",
+		"title": "Speedway",
+		"category": "Racing",
+		"tags": "racing,overtake,clock,littlejs",
+		"url": "./games/littlejs/games/speedway.html",
+		"thumb": "./games/thumbs/littlejs-speedway.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-pool",
+		"title": "Pool",
+		"category": "Sports",
+		"tags": "billiards,8 ball,cue,aim,littlejs",
+		"url": "./games/littlejs/games/pool.html",
+		"thumb": "./games/thumbs/littlejs-pool.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-gemfighter",
+		"title": "Gem Fighter",
+		"category": "Puzzle",
+		"tags": "gems,combos,match,littlejs",
+		"url": "./games/littlejs/games/gemFighter.html",
+		"thumb": "./games/thumbs/littlejs-gemFighter.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-riverstrike",
+		"title": "River Strike",
+		"category": "Shooter",
+		"tags": "ships,boat,shoot,fuel,littlejs",
+		"url": "./games/littlejs/games/riverStrike.html",
+		"thumb": "./games/thumbs/littlejs-riverStrike.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-roborescue",
+		"title": "Robo Rescue",
+		"category": "Shooter",
+		"tags": "robots,rescue,twin stick,littlejs",
+		"url": "./games/littlejs/games/roboRescue.html",
+		"thumb": "./games/thumbs/littlejs-roboRescue.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-skiing",
+		"title": "Skiing",
+		"category": "Sports",
+		"tags": "ski,slalom,gates,winter,littlejs",
+		"url": "./games/littlejs/games/skiing.html",
+		"thumb": "./games/thumbs/littlejs-skiing.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-skyhop",
+		"title": "Skyhop",
+		"category": "Arcade",
+		"tags": "bounce,platforms,climb,littlejs",
+		"url": "./games/littlejs/games/skyhop.html",
+		"thumb": "./games/thumbs/littlejs-skyhop.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-blastman",
+		"title": "Blastman",
+		"category": "Arcade",
+		"tags": "bomberman,bombs,blocks,classic,littlejs",
+		"url": "./games/littlejs/games/blastman.html",
+		"thumb": "./games/thumbs/littlejs-blastman.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-bobblepop",
+		"title": "Bobble Pop",
+		"category": "Puzzle",
+		"tags": "bubbles,pop,aim,puzzle bobble,littlejs",
+		"url": "./games/littlejs/games/bobblePop.html",
+		"thumb": "./games/thumbs/littlejs-bobblePop.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-spaceintruders",
+		"title": "Space Intruders",
+		"category": "Shooter",
+		"tags": "space invaders,aliens,retro,classic,littlejs",
+		"url": "./games/littlejs/games/spaceIntruders.html",
+		"thumb": "./games/thumbs/littlejs-spaceIntruders.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-spydriver",
+		"title": "Spy Driver",
+		"category": "Action",
+		"tags": "driving,shoot,spy,littlejs",
+		"url": "./games/littlejs/games/spyDriver.html",
+		"thumb": "./games/thumbs/littlejs-spyDriver.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-wordly",
+		"title": "Wordly",
+		"category": "Word",
+		"tags": "wordle,words,guess,letters,littlejs",
+		"url": "./games/littlejs/games/wordly.html",
+		"thumb": "./games/thumbs/littlejs-wordly.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-wulfstein",
+		"title": "Wulfstein",
+		"category": "Shooter",
+		"tags": "wolfenstein,castle,shooter,retro,littlejs",
+		"url": "./games/littlejs/games/wulfstein.html",
+		"thumb": "./games/thumbs/littlejs-wulfstein.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-zoomi",
+		"title": "Zoomi",
+		"category": "Puzzle",
+		"tags": "marbles,match three,shoot,zuma,littlejs",
+		"url": "./games/littlejs/games/zoomi.html",
+		"thumb": "./games/thumbs/littlejs-zoomi.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-musicsequencer",
+		"title": "Music Sequencer",
+		"category": "Music",
+		"tags": "beat,sequencer,music,create,littlejs",
+		"url": "./games/littlejs/games/musicSequencer.html",
+		"thumb": "./games/thumbs/littlejs-musicSequencer.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-go",
+		"title": "Go",
+		"category": "Board",
+		"tags": "strategy,territory,board,classic,littlejs",
+		"url": "./games/littlejs/games/go.html",
+		"thumb": "./games/thumbs/littlejs-go.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-capturego",
+		"title": "Capture Go",
+		"category": "Board",
+		"tags": "atari go,strategy,board,littlejs",
+		"url": "./games/littlejs/games/captureGo.html",
+		"thumb": "./games/thumbs/littlejs-captureGo.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "littlejs-complements",
+		"title": "Complements",
+		"category": "Arcade",
+		"tags": "gems,colours,shoot,littlejs",
+		"url": "./games/littlejs/games/complements.html",
+		"thumb": "./games/thumbs/littlejs-complements.svg",
+		"width": 1280,
+		"height": 720
+	},
+	{
+		"id": "mash-air-hockey",
+		"title": "Air Hockey",
+		"category": "Arcade",
+		"tags": "sports,table,puck,reflex,mashukui",
+		"url": "./games/mashukui/air-hockey/index.html",
+		"thumb": "./games/thumbs/mashukui-air-hockey.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-ant-jump",
+		"title": "Ant Jump",
+		"category": "Arcade",
+		"tags": "climb,jump,platform,vertical,mashukui",
+		"url": "./games/mashukui/ant-jump/index.html",
+		"thumb": "./games/thumbs/mashukui-ant-jump.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-balloon-pop",
+		"title": "Balloon Pop",
+		"category": "Arcade",
+		"tags": "balloons,pop,reflex,mashukui",
+		"url": "./games/mashukui/balloon-pop/index.html",
+		"thumb": "./games/thumbs/mashukui-balloon-pop.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-bowling",
+		"title": "Bowling",
+		"category": "Sports",
+		"tags": "strike,pins,aim,sports,mashukui",
+		"url": "./games/mashukui/bowling/index.html",
+		"thumb": "./games/thumbs/mashukui-bowling.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-bubble-shooter",
+		"title": "Bubble Shooter",
+		"category": "Arcade",
+		"tags": "bubbles,shoot,match,aim,mashukui",
+		"url": "./games/mashukui/bubble-shooter/index.html",
+		"thumb": "./games/thumbs/mashukui-bubble-shooter.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-fruit-slice",
+		"title": "Fruit Slice",
+		"category": "Action",
+		"tags": "fruit ninja,slice,swipe,reflex,mashukui",
+		"url": "./games/mashukui/fruit-slice/index.html",
+		"thumb": "./games/thumbs/mashukui-fruit-slice.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-hanoi",
+		"title": "Tower of Hanoi",
+		"category": "Puzzle",
+		"tags": "discs,logic,classic,mashukui",
+		"url": "./games/mashukui/hanoi/index.html",
+		"thumb": "./games/thumbs/mashukui-hanoi.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-helicopter",
+		"title": "Helicopter",
+		"category": "Arcade",
+		"tags": "cave,fly,one button,classic,mashukui",
+		"url": "./games/mashukui/helicopter/index.html",
+		"thumb": "./games/thumbs/mashukui-helicopter.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-helix-drop",
+		"title": "Helix Drop",
+		"category": "Arcade",
+		"tags": "helix,drop,bounce,one button,mashukui",
+		"url": "./games/mashukui/helix-drop/index.html",
+		"thumb": "./games/thumbs/mashukui-helix-drop.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-mahjong-link",
+		"title": "Mahjong Link",
+		"category": "Puzzle",
+		"tags": "tiles,mahjong,matching,connect,mashukui",
+		"url": "./games/mashukui/mahjong-link/index.html",
+		"thumb": "./games/thumbs/mashukui-mahjong-link.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-merge-drop",
+		"title": "Merge Drop",
+		"category": "Puzzle",
+		"tags": "merge,fruit,drop,numbers,mashukui",
+		"url": "./games/mashukui/merge-drop/index.html",
+		"thumb": "./games/thumbs/mashukui-merge-drop.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-penalty-kick",
+		"title": "Penalty Kick",
+		"category": "Sports",
+		"tags": "football,soccer,penalty,goalkeeper,mashukui",
+		"url": "./games/mashukui/penalty-kick/index.html",
+		"thumb": "./games/thumbs/mashukui-penalty-kick.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-piano-tap",
+		"title": "Piano Tap",
+		"category": "Music",
+		"tags": "piano,tiles,rhythm,tap,mashukui",
+		"url": "./games/mashukui/piano-tap/index.html",
+		"thumb": "./games/thumbs/mashukui-piano-tap.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-pipe-connect",
+		"title": "Pipe Connect",
+		"category": "Puzzle",
+		"tags": "pipes,water,rotate,logic,mashukui",
+		"url": "./games/mashukui/pipe-connect/index.html",
+		"thumb": "./games/thumbs/mashukui-pipe-connect.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-rush-hour",
+		"title": "Rush Hour",
+		"category": "Puzzle",
+		"tags": "cars,sliding,traffic,logic,mashukui",
+		"url": "./games/mashukui/rush-hour/index.html",
+		"thumb": "./games/thumbs/mashukui-rush-hour.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-simon-says",
+		"title": "Simon Says",
+		"category": "Arcade",
+		"tags": "memory,sequence,repeat,classic,mashukui",
+		"url": "./games/mashukui/simon-says/index.html",
+		"thumb": "./games/thumbs/mashukui-simon-says.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-slingshot",
+		"title": "Slingshot",
+		"category": "Action",
+		"tags": "aim,shoot,slingshot,target,mashukui",
+		"url": "./games/mashukui/slingshot/index.html",
+		"thumb": "./games/thumbs/mashukui-slingshot.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-snakes-ladders",
+		"title": "Snakes and Ladders",
+		"category": "Board",
+		"tags": "snakes,ladders,dice,classic,mashukui",
+		"url": "./games/mashukui/snakes-ladders/index.html",
+		"thumb": "./games/thumbs/mashukui-snakes-ladders.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-stack-tower",
+		"title": "Stack Tower",
+		"category": "Arcade",
+		"tags": "stack,blocks,timing,one button,mashukui",
+		"url": "./games/mashukui/stack-tower/index.html",
+		"thumb": "./games/thumbs/mashukui-stack-tower.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-star-defender",
+		"title": "Star Defender",
+		"category": "Shooter",
+		"tags": "space,shooter,waves,spaceship,mashukui",
+		"url": "./games/mashukui/star-defender/index.html",
+		"thumb": "./games/thumbs/mashukui-star-defender.svg",
+		"width": 1120,
+		"height": 820
+	},
+	{
+		"id": "mash-water-sort",
+		"title": "Water Sort",
+		"category": "Puzzle",
+		"tags": "water,colours,sort,puzzle,mashukui",
+		"url": "./games/mashukui/water-sort/index.html",
+		"thumb": "./games/thumbs/mashukui-water-sort.svg",
+		"width": 1120,
+		"height": 820
+	}
+]
