@@ -159,9 +159,11 @@ const GamesView: Component<
 		if (!el || !game) return;
 		const rect = el.getBoundingClientRect();
 		if (!rect.width || !rect.height) return;
-		const scale = Math.min(rect.width / game.width, rect.height / game.height);
-		el.style.setProperty("--game-w", `${game.width}px`);
-		el.style.setProperty("--game-h", `${game.height}px`);
+		const frameWidth = game.width;
+		const frameHeight = game.height + 24;
+		const scale = Math.min(rect.width / frameWidth, rect.height / frameHeight);
+		el.style.setProperty("--game-w", `${frameWidth}px`);
+		el.style.setProperty("--game-h", `${frameHeight}px`);
 		el.style.setProperty("--game-scale", String(scale || 1));
 	};
 
@@ -936,6 +938,7 @@ GamesView.style = css`
 		align-items: center;
 		justify-content: center;
 		overflow: hidden;
+		overflow: clip;
 		background: #000000;
 	}
 	.games-frame-scale {
