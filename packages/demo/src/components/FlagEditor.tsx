@@ -224,11 +224,13 @@ FlagEditor.style = css`
 	}
 
 	:scope.inline .toggle-button {
-		padding: 0.35em 0.7em;
-		background: #1a1a1a;
-		border: 1px solid #2a2a2a;
-		border-radius: 0;
-		font-size: 0.8em;
+		padding: 0.34em 0.8em;
+		background: #0a0a0a;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 999px;
+		font-family: inherit;
+		font-size: 0.78em;
+		font-weight: 600;
 		line-height: 1.2;
 		min-height: 28px;
 		display: inline-flex;
@@ -236,7 +238,8 @@ FlagEditor.style = css`
 	}
 
 	:scope.inline .toggle-button:hover {
-		background: #222;
+		background: #141414;
+		border-color: #3a3a3a;
 	}
 
 	.toggle-button:hover {

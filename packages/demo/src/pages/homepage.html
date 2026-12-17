@@ -3,221 +3,331 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Scramjet Demo</title>
+		<title>Luma</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
 		<style>
 			:root {
 				color-scheme: dark;
+				--bg: #000000;
+				--ink: #ffffff;
+				--muted: #737373;
+				--soft: #b3b3b3;
+				--line: rgba(255, 255, 255, 0.12);
+				--accent: #d97757;
 			}
 			* {
 				box-sizing: border-box;
 			}
+			html,
+			body {
+				height: 100%;
+			}
 			body {
 				margin: 0;
-				min-height: 100vh;
+				background: var(--bg);
+				color: var(--ink);
 				font-family:
+					"Manrope",
 					system-ui,
 					-apple-system,
 					"Segoe UI",
-					Roboto,
-					"Helvetica Neue",
-					Arial,
 					sans-serif;
-				background: #0f0f0f;
-				color: #e5e7eb;
+				-webkit-font-smoothing: antialiased;
+			}
+			::selection {
+				background: var(--accent);
+				color: #000000;
+			}
+			.stage {
+				position: relative;
+				min-height: 100vh;
+				min-height: 100dvh;
 				display: grid;
-				place-items: start center;
-				padding: 30px 18px;
+				place-items: center;
+				padding: 32px 20px 72px;
+				overflow: hidden;
+				isolation: isolate;
 			}
-			.sheet {
-				width: min(760px, 100%);
-				/*border: 1px solid #222;
-        background: #111;
-		*/
-				padding: 26px 28px;
+			.stage::before {
+				content: "";
+				position: absolute;
+				inset: 0;
+				z-index: -2;
+				background:
+					radial-gradient(
+						520px circle at 50% 42%,
+						rgba(217, 119, 87, 0.16),
+						transparent 65%
+					),
+					radial-gradient(
+						900px circle at 50% 115%,
+						rgba(255, 255, 255, 0.06),
+						transparent 60%
+					);
+				pointer-events: none;
 			}
-			h1 {
-				margin: 0 0 8px;
-				font-size: 1.55rem;
-				font-weight: 650;
-				letter-spacing: 0.005em;
+			.stage::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				z-index: -1;
+				background-image: radial-gradient(
+					rgba(255, 255, 255, 0.16) 1px,
+					transparent 1px
+				);
+				background-size: 28px 28px;
+				opacity: 0.32;
+				-webkit-mask-image: radial-gradient(
+					circle at 50% 44%,
+					#000000 0%,
+					transparent 68%
+				);
+				mask-image: radial-gradient(
+					circle at 50% 44%,
+					#000000 0%,
+					transparent 68%
+				);
+				pointer-events: none;
 			}
-			.meta {
-				color: #9ca3af;
-				font-size: 0.78rem;
-				margin: 0 0 20px;
+			.hero {
+				width: min(640px, 100%);
+				text-align: center;
+				transform: translateY(-3vh);
 			}
-			.section {
-				margin: 0 0 18px;
+			.brand {
+				display: inline-flex;
+				align-items: center;
+				gap: 14px;
+				margin-bottom: 38px;
+				filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.12));
 			}
-			.label {
-				display: block;
-				margin-bottom: 6px;
-				color: #e5e7eb;
-				font-size: 1.1rem;
-				font-weight: 630;
-				letter-spacing: 0.01em;
-				text-transform: none;
+			.logo {
+				width: 46px;
+				height: 46px;
+				color: var(--ink);
+				flex: none;
 			}
-			p {
+			.wordmark {
 				margin: 0;
-				color: #c7c7c7;
-				line-height: 1.62;
-				font-size: 0.94rem;
-				max-width: 70ch;
+				font-size: clamp(2.5rem, 8vw, 3.8rem);
+				font-weight: 700;
+				letter-spacing: -0.055em;
+				line-height: 1;
 			}
-			code {
-				font-family: "SF Mono", Menlo, Consolas, monospace;
-				color: #e5e7eb;
-				background: #181818;
-				border: 1px solid #2a2a2a;
-				padding: 1px 5px;
-			}
-			a {
-				color: inherit;
-				text-decoration: none;
-			}
-			a:hover {
-				text-decoration: underline;
-			}
-			.search-form {
+			.search {
 				display: flex;
-				gap: 8px;
-				margin: 0 0 10px;
+				align-items: center;
+				gap: 10px;
+				padding: 8px 8px 8px 22px;
+				background: rgba(10, 10, 10, 0.88);
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				box-shadow:
+					0 24px 70px rgba(0, 0, 0, 0.6),
+					inset 0 1px 0 rgba(255, 255, 255, 0.04);
+				-webkit-backdrop-filter: blur(16px);
+				backdrop-filter: blur(16px);
+				transition:
+					border-color 180ms ease,
+					box-shadow 180ms ease;
+			}
+			.search:focus-within {
+				border-color: rgba(255, 255, 255, 0.5);
+				box-shadow:
+					0 24px 80px rgba(0, 0, 0, 0.65),
+					0 0 0 4px rgba(217, 119, 87, 0.14);
+			}
+			.search-icon {
+				display: inline-flex;
+				color: var(--muted);
+				flex: none;
+			}
+			.search-icon svg {
+				width: 20px;
+				height: 20px;
 			}
 			.search-input {
 				flex: 1;
 				min-width: 0;
-				padding: 10px 12px;
-				border: 1px solid #2a2a2a;
-				border-radius: 6px;
-				background: #111;
-				color: #e5e7eb;
-				font: inherit;
-				font-size: 0.95rem;
+				padding: 12px 0;
+				border: 0;
 				outline: none;
+				background: transparent;
+				color: var(--ink);
+				font: inherit;
+				font-size: 1.02rem;
+				line-height: 1.4;
+				caret-color: var(--accent);
+				-webkit-appearance: none;
+				appearance: none;
 			}
-			.search-input:focus {
-				border-color: #6b7280;
+			.search-input::placeholder {
+				color: var(--muted);
+			}
+			.search-input::-webkit-search-cancel-button {
+				display: none;
 			}
 			.search-button {
-				padding: 10px 16px;
-				border: 1px solid #4a4a4a;
-				border-radius: 6px;
-				background: #1f1f1f;
-				color: #e5e7eb;
-				font: inherit;
-				font-size: 0.9rem;
+				width: 46px;
+				height: 46px;
+				flex: none;
+				display: grid;
+				place-items: center;
+				border: 0;
+				border-radius: 50%;
+				background: var(--ink);
+				color: #000000;
 				cursor: pointer;
+				transition:
+					transform 160ms ease,
+					background 160ms ease;
 			}
 			.search-button:hover {
-				background: #262626;
+				background: #e6e6e6;
+				transform: scale(1.04);
 			}
-			.search-hint {
-				color: #9ca3af;
-				font-size: 0.78rem;
-				margin: 0 0 22px;
+			.search-button:active {
+				transform: scale(0.96);
+			}
+			.search-button:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 3px;
+			}
+			.search-button svg {
+				width: 20px;
+				height: 20px;
+			}
+			.hint {
+				margin: 20px 0 0;
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				color: var(--muted);
+				font-size: 0.72rem;
+				font-weight: 500;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+			.hint-dot {
+				width: 6px;
+				height: 6px;
+				border-radius: 50%;
+				background: var(--accent);
+				box-shadow: 0 0 12px rgba(217, 119, 87, 0.85);
+			}
+			.sep {
+				color: #3a3a3a;
+			}
+			.footer {
+				position: absolute;
+				bottom: 24px;
+				left: 0;
+				right: 0;
+				text-align: center;
+				color: #4a4a4a;
+				font-size: 0.7rem;
+				letter-spacing: 0.04em;
+			}
+			@media (max-width: 520px) {
+				.brand {
+					gap: 11px;
+					margin-bottom: 30px;
+				}
+				.logo {
+					width: 38px;
+					height: 38px;
+				}
+				.search {
+					padding: 6px 6px 6px 16px;
+					gap: 8px;
+				}
+				.search-input {
+					font-size: 0.95rem;
+					padding: 11px 0;
+				}
+				.search-button {
+					width: 42px;
+					height: 42px;
+				}
+				.hint {
+					font-size: 0.66rem;
+					letter-spacing: 0.06em;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				* {
+					transition: none !important;
+				}
 			}
 		</style>
 	</head>
 	<body>
-		<main class="sheet">
-			<h1>Welcome to Scramjet!</h1>
-			<p class="meta">
-				Version {{SCRAMJET_VERSION}} |
-				<a
-					href="https://github.com/MercuryWorkshop/scramjet/commit/{{SCRAMJET_BUILD}}"
-					target="_blank"
-					>Build {{SCRAMJET_BUILD}}</a
-				>
-				| Updated {{SCRAMJET_DATE_PRETTY}}
-			</p>
-
-			<form id="search-form" class="search-form" role="search">
-				<input
-					id="search-input"
-					class="search-input"
-					type="search"
-					name="q"
-					placeholder="Search the web..."
-					autocomplete="off"
-					aria-label="Search the web"
-				/>
-				<button class="search-button" type="submit">Search</button>
-			</form>
-			<p class="search-hint">
-				Your search goes through the proxy. Change the search engine in
-				Settings.
-			</p>
-
-			<section class="section">
-				<p>
-					<a href="https://github.com/MercuryWorkshop/scramjet" target="_blank"
-						><strong>Scramjet</strong></a
-					>
-					is an experimental <strong>interception-based web proxy</strong>,
-					designed to evade internet censorship and bypass arbitrary browser
-					restrictions.<br /><br />
-					Scramjet allows you to sandbox arbitrary web content, bypass CORS
-					restrictions on loading websites, and instrument and debug websites
-					inside the browser itself. This is accomplished through a combination
-					of interception, rewriting, and sandboxing techniques. You can learn
-					more about the technical details
-					<a
-						href="https://developer.puter.com/blog/how-I-ported-the-web-to-the-web/"
-						target="_blank"
-						><strong>here</strong></a
-					>.<br /><br />
-					If you're interested in contributing to scramjet, or want to build
-					your own web proxy or application using it, you should check out the
-					<a href="https://github.com/MercuryWorkshop/scramjet" target="_blank"
-						><strong>GitHub repository</strong></a
-					>.<br /><br />
-					This website is a demo of scramjet's capabilities, letting you browse
-					the web proxied through scramjet, inspect how scramjet rewrites
-					requests and responses, and see how scramjet handles your custom
-					content in the playground.
+		<main class="stage">
+			<div class="hero">
+				<div class="brand">
+					<svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+						<path
+							d="M22 6 L46 18 V40 L22 28 Z"
+							fill="currentColor"
+							opacity="0.65"
+						/>
+						<path
+							d="M22 30 L46 42 L32 58 L8 46 Z"
+							fill="currentColor"
+							opacity="0.65"
+						/>
+					</svg>
+					<h1 class="wordmark">Luma</h1>
+				</div>
+				<form id="search-form" class="search" role="search">
+					<span class="search-icon" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.8"
+							stroke-linecap="round"
+						>
+							<circle cx="11" cy="11" r="7"></circle>
+							<path d="m20 20-3.5-3.5"></path>
+						</svg>
+					</span>
+					<input
+						id="search-input"
+						class="search-input"
+						type="search"
+						name="q"
+						placeholder="Search with {{SEARCH_ENGINE}}"
+						autocomplete="off"
+						aria-label="Search the web"
+					/>
+					<button class="search-button" type="submit" aria-label="Search">
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M5 12h14"></path>
+							<path d="m13 6 6 6-6 6"></path>
+						</svg>
+					</button>
+				</form>
+				<p class="hint">
+					<span class="hint-dot"></span>
+					{{SEARCH_ENGINE}} search
+					<span class="sep">&middot;</span>
+					Luma proxy
 				</p>
-			</section>
-
-			<section class="section">
-				<span class="label">Browser</span>
-				<p>
-					Try entering a URL in the box above to browse the web proxied through
-					scramjet.<br />
-					All traffic sent through scramjet is
-					<strong>fully end-to-end encrypted</strong> with TLS, powered by
-					<a href="https://github.com/ading2210/libcurl.js" target="_blank"
-						><strong>libcurl.js</strong></a
-					>
-					and the
-					<a
-						href="https://github.com/MercuryWorkshop/wisp-protocol"
-						target="_blank"
-						><strong>wisp protocol</strong></a
-					>.
-				</p>
-			</section>
-
-			<section class="section">
-				<span class="label">Requests</span>
-				<p>
-					You can inspect all the requests sent through scramjet, and what
-					transformations are applied in the requests tab.<br />
-					Note that requests will not be captured until you first click on the
-					requests tab.
-				</p>
-			</section>
-
-			<section class="section">
-				<span class="label">Playground</span>
-				<p>
-					The playground lets you write your own html/css/js snippets which will
-					be run inside the scramjet sandbox. Your files are "served" by
-					scramjet from a fake origin, which can be configured to be any URL.
-					Notice that if you add a <code>console.log(location.href)</code> in
-					your code, the page will really be running on the fake origin.
-				</p>
-			</section>
+			</div>
+			<footer class="footer">Powered by Scramjet</footer>
 		</main>
 		<script>
 			const form = document.getElementById("search-form");

@@ -220,11 +220,12 @@ SettingsView.style = css`
 		flex: 1;
 		min-width: 0;
 		min-height: 0;
-		padding: 16px;
-		background: #0f0f0f;
-		color: #e5e7eb;
+		padding: 24px;
+		background: #000000;
+		color: #ffffff;
 		overflow: auto;
 		font-family:
+			"Manrope",
 			system-ui,
 			-apple-system,
 			"Segoe UI",
@@ -233,20 +234,21 @@ SettingsView.style = css`
 	}
 
 	.settings-header {
-		margin-bottom: 16px;
-		padding-bottom: 12px;
-		border-bottom: 1px solid #222;
+		margin-bottom: 20px;
+		padding-bottom: 16px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 	}
 
 	.settings-header h2 {
 		margin: 0 0 6px;
-		font-size: 1rem;
+		font-size: 1.35rem;
 		font-weight: 600;
+		letter-spacing: -0.04em;
 	}
 
 	.settings-header p {
 		margin: 0;
-		color: #a8a8a8;
+		color: #8c8c8c;
 		line-height: 1.45;
 		font-size: 0.84rem;
 	}
@@ -254,34 +256,38 @@ SettingsView.style = css`
 	.field {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		margin-bottom: 14px;
+		gap: 7px;
+		margin-bottom: 16px;
 		max-width: 720px;
 	}
 
 	.label {
 		font-size: 0.84rem;
 		font-weight: 600;
-		color: #e5e7eb;
+		color: #f0f0f0;
 	}
 
 	input,
 	select {
 		width: 100%;
-		padding: 0.55em 0.65em;
-		border: 1px solid #2a2a2a;
-		border-radius: 0;
-		background: #111;
-		color: #e5e7eb;
+		padding: 0.68em 0.85em;
+		border: 1px solid #242424;
+		border-radius: 12px;
+		background: #0a0a0a;
+		color: #ffffff;
 		font: inherit;
 		font-size: 0.88rem;
 		outline: none;
 		box-sizing: border-box;
+		transition:
+			border-color 160ms ease,
+			box-shadow 160ms ease;
 	}
 
 	input:focus,
 	select:focus {
-		border-color: #4a4a4a;
+		border-color: #737373;
+		box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.14);
 	}
 
 	select {
@@ -289,21 +295,26 @@ SettingsView.style = css`
 		-webkit-appearance: none;
 		-moz-appearance: none;
 		background-image:
-			linear-gradient(45deg, transparent 50%, #8f8f8f 50%),
-			linear-gradient(135deg, #8f8f8f 50%, transparent 50%);
+			linear-gradient(45deg, transparent 50%, #8c8c8c 50%),
+			linear-gradient(135deg, #8c8c8c 50%, transparent 50%);
 		background-position:
-			calc(100% - 14px) 50%,
-			calc(100% - 9px) 50%;
+			calc(100% - 16px) 50%,
+			calc(100% - 11px) 50%;
 		background-size:
 			5px 5px,
 			5px 5px;
 		background-repeat: no-repeat;
-		padding-right: 28px;
+		padding-right: 32px;
 		cursor: pointer;
 	}
 
+	select option {
+		background: #0a0a0a;
+		color: #ffffff;
+	}
+
 	.hint {
-		color: #8f8f8f;
+		color: #737373;
 		font-size: 0.78rem;
 	}
 
@@ -311,40 +322,51 @@ SettingsView.style = css`
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-		margin-top: 18px;
+		margin-top: 22px;
 	}
 
 	button {
-		border: 1px solid #2a2a2a;
-		border-radius: 0;
-		background: #1a1a1a;
-		color: #e5e7eb;
-		padding: 0.45em 0.8em;
+		border: 1px solid #242424;
+		border-radius: 999px;
+		background: #0a0a0a;
+		color: #e5e5e5;
+		padding: 0.55em 1.05em;
 		cursor: pointer;
 		font: inherit;
 		font-size: 0.82rem;
+		font-weight: 600;
 		line-height: 1.2;
-		min-height: 28px;
+		min-height: 34px;
+		transition:
+			background-color 160ms ease,
+			color 160ms ease,
+			border-color 160ms ease;
 	}
 
 	button:hover {
-		background: #222;
+		background: #141414;
+		border-color: #3a3a3a;
+		color: #ffffff;
 	}
 
 	button.primary {
-		border-color: #4a4a4a;
-		background: #1f1f1f;
+		border-color: #ffffff;
+		background: #ffffff;
+		color: #000000;
 	}
 
 	button.primary:hover {
-		background: #262626;
+		border-color: #e6e6e6;
+		background: #e6e6e6;
+		color: #000000;
 	}
 
 	.message {
-		margin-top: 12px;
-		padding: 0.65em 0.8em;
-		border: 1px solid #2a2a2a;
-		background: #111;
+		margin-top: 14px;
+		padding: 0.8em 1em;
+		border: 1px solid #242424;
+		border-radius: 12px;
+		background: #0a0a0a;
 		font-size: 0.82rem;
 		max-width: 720px;
 	}
@@ -355,7 +377,7 @@ SettingsView.style = css`
 	}
 
 	.message.status {
-		color: #b8c2cc;
+		color: #b3b3b3;
 	}
 `;
 export default SettingsView;

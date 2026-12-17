@@ -10,7 +10,11 @@ import {
 } from "@mercuryworkshop/scramjet-utils";
 import { versionInfo } from "@mercuryworkshop/scramjet";
 import { cachePlugin, controller } from "..";
-import { demoSettingsStore, resolveAddress } from "../store";
+import {
+	demoSettingsStore,
+	getSearchEngineLabel,
+	resolveAddress,
+} from "../store";
 import homepage from "./homepage.html?raw";
 import type { Frame } from "@mercuryworkshop/scramjet-controller";
 
@@ -79,47 +83,59 @@ export const Omnibox: Component = function (cx) {
 Omnibox.style = css`
 	:scope {
 		display: flex;
+		flex: 1;
 		align-items: center;
-		/*padding: 0.25em 0.45em;*/
-		background: #0f0f0f;
-		border-bottom: 1px solid #2a2a2a;
 		min-width: 0;
-		width: 100%;
+		padding: 4px 0;
 	}
 	.browser-omnibox-shell {
 		display: flex;
 		width: 100%;
 		align-items: center;
-		gap: 0.35em;
+		gap: 0.4em;
 		min-width: 0;
-		border: 0;
-		background: transparent;
-		padding: 0;
+		padding: 2px 10px 2px 4px;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 999px;
+		background: #0a0a0a;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 		flex: 1;
+		transition:
+			border-color 160ms ease,
+			box-shadow 160ms ease;
+	}
+	.browser-omnibox-shell:focus-within {
+		border-color: rgba(255, 255, 255, 0.36);
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.04),
+			0 0 0 3px rgba(217, 119, 87, 0.12);
 	}
 	.omnibox-nav {
 		display: flex;
 		align-items: center;
-		gap: 0.15em;
-		padding-right: 0.25em;
-		border-right: 1px solid #2a2a2a;
+		gap: 0.1em;
+		padding-right: 0.3em;
+		border-right: 1px solid rgba(255, 255, 255, 0.1);
 	}
 	.nav-btn {
 		border: 0;
 		background: transparent;
-		color: #8f8f8f;
-		width: 1.5em;
-		height: 1.5em;
+		color: #737373;
+		width: 1.7em;
+		height: 1.7em;
 		padding: 0;
-		border-radius: 3px;
+		border-radius: 50%;
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		transition:
+			background-color 160ms ease,
+			color 160ms ease;
 	}
 	.nav-btn:hover {
-		background: #1f1f1f;
-		color: #d0d0d0;
+		background: #1a1a1a;
+		color: #ffffff;
 	}
 	.browser-omnibox-shell .material-symbols-outlined {
 		font-size: 15px !important;
@@ -133,16 +149,18 @@ Omnibox.style = css`
 	.url-input {
 		box-sizing: border-box;
 		width: 100%;
-		padding: 0.22em 0.18em;
-		font-size: 0.9em;
-		border: 1px solid transparent;
-		border-radius: 3px;
+		min-width: 0;
+		padding: 0.34em 0.35em;
+		font-family: inherit;
+		font-size: 0.8em;
+		border: 0;
+		border-radius: 999px;
 		background: transparent;
-		color: #e5e7eb;
+		color: #ffffff;
 		outline: none;
 	}
 	.url-input::placeholder {
-		color: #6f7680;
+		color: #737373;
 	}
 `;
 
@@ -183,6 +201,10 @@ const BrowserView: Component<
 				dateStyle: "short",
 				timeStyle: "short",
 			}),
+		);
+		realHomepage = realHomepage.replaceAll(
+			"{{SEARCH_ENGINE}}",
+			getSearchEngineLabel(demoSettingsStore.searchEngine),
 		);
 		this.frameel.src = `data:text/html;base64,${btoa(realHomepage)}`;
 

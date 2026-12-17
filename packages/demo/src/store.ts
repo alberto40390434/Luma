@@ -11,14 +11,14 @@ export const AVAILABLE_TRANSPORTS: ReadonlyArray<{
 ];
 export const SEARCH_ENGINES = [
 	{
-		value: "google",
-		label: "Google",
-		url: "https://www.google.com/search?q=%s",
-	},
-	{
 		value: "duckduckgo",
 		label: "DuckDuckGo",
 		url: "https://duckduckgo.com/?q=%s",
+	},
+	{
+		value: "google",
+		label: "Google",
+		url: "https://www.google.com/search?q=%s",
 	},
 	{
 		value: "bing",
@@ -30,14 +30,24 @@ export const SEARCH_ENGINES = [
 		label: "Brave Search",
 		url: "https://search.brave.com/search?q=%s",
 	},
+	{
+		value: "startpage",
+		label: "Startpage",
+		url: "https://www.startpage.com/sp/search?query=%s",
+	},
+	{
+		value: "ecosia",
+		label: "Ecosia",
+		url: "https://www.ecosia.org/search?q=%s",
+	},
 ] as const;
 
 export type SearchEngine = (typeof SEARCH_ENGINES)[number]["value"];
 
 const DEFAULT_WISP_URL = import.meta.env.VITE_WISP_URL;
 const DEFAULT_TRANSPORT: AvailableTransports = "libcurl";
-const DEFAULT_HOME_URL = "https://google.com";
-const DEFAULT_SEARCH_ENGINE: SearchEngine = "google";
+const DEFAULT_HOME_URL = "https://duckduckgo.com/";
+const DEFAULT_SEARCH_ENGINE: SearchEngine = "duckduckgo";
 const DEFAULT_MAX_REQUESTS = 200;
 
 export const demoSettingsStore = createStore(
@@ -49,7 +59,7 @@ export const demoSettingsStore = createStore(
 		maxRequests: DEFAULT_MAX_REQUESTS,
 	},
 	{
-		ident: "scramjet-demo-settings",
+		ident: "luma-demo-settings",
 		backing: "localstorage",
 		autosave: "auto",
 	},
@@ -101,6 +111,13 @@ function getSearchEngineUrl(searchEngine: SearchEngine) {
 	return (
 		SEARCH_ENGINES.find((engine) => engine.value === searchEngine)?.url ??
 		SEARCH_ENGINES[0].url
+	);
+}
+
+export function getSearchEngineLabel(searchEngine: SearchEngine) {
+	return (
+		SEARCH_ENGINES.find((engine) => engine.value === searchEngine)?.label ??
+		SEARCH_ENGINES[0].label
 	);
 }
 

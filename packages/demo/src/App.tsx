@@ -22,7 +22,7 @@ const App: Component<
 				<div class="tab-bar">
 					<button
 						class={use(this.activeTab).map(
-							(tab) => `tab-button ${tab === "browser" ? "active" : ""}`
+							(tab) => `tab-button ${tab === "browser" ? "active" : ""}`,
 						)}
 						on:click={() => {
 							this.activeTab = "browser";
@@ -32,7 +32,7 @@ const App: Component<
 					</button>
 					<button
 						class={use(this.activeTab).map(
-							(tab) => `tab-button ${tab === "requests" ? "active" : ""}`
+							(tab) => `tab-button ${tab === "requests" ? "active" : ""}`,
 						)}
 						on:click={() => {
 							this.activeTab = "requests";
@@ -40,12 +40,12 @@ const App: Component<
 					>
 						Requests{" "}
 						{use(requestsState.requests).map((requests) =>
-							requests.length ? `(${requests.length})` : ""
+							requests.length ? `(${requests.length})` : "",
 						)}
 					</button>
 					<button
 						class={use(this.activeTab).map(
-							(tab) => `tab-button ${tab === "playground" ? "active" : ""}`
+							(tab) => `tab-button ${tab === "playground" ? "active" : ""}`,
 						)}
 						on:click={() => {
 							this.activeTab = "playground";
@@ -55,7 +55,7 @@ const App: Component<
 					</button>
 					<button
 						class={use(this.activeTab).map(
-							(tab) => `tab-button ${tab === "settings" ? "active" : ""}`
+							(tab) => `tab-button ${tab === "settings" ? "active" : ""}`,
 						)}
 						on:click={() => {
 							this.activeTab = "settings";
@@ -74,7 +74,7 @@ const App: Component<
 			<div
 				class={use(this.activeTab).map(
 					(tab) =>
-						`tab-panel browser-panel ${tab === "browser" ? "active" : ""}`
+						`tab-panel browser-panel ${tab === "browser" ? "active" : ""}`,
 				)}
 			>
 				<BrowserView
@@ -84,7 +84,7 @@ const App: Component<
 			<div
 				class={use(this.activeTab).map(
 					(tab) =>
-						`tab-panel requests-panel ${tab === "requests" ? "active" : ""}`
+						`tab-panel requests-panel ${tab === "requests" ? "active" : ""}`,
 				)}
 			>
 				<RequestViewer
@@ -94,7 +94,7 @@ const App: Component<
 			<div
 				class={use(this.activeTab).map(
 					(tab) =>
-						`tab-panel playground-panel ${tab === "playground" ? "active" : ""}`
+						`tab-panel playground-panel ${tab === "playground" ? "active" : ""}`,
 				)}
 			>
 				<PlaygroundView
@@ -104,7 +104,7 @@ const App: Component<
 			<div
 				class={use(this.activeTab).map(
 					(tab) =>
-						`tab-panel settings-tab ${tab === "settings" ? "active" : ""}`
+						`tab-panel settings-tab ${tab === "settings" ? "active" : ""}`,
 				)}
 			>
 				<SettingsView />
@@ -114,6 +114,7 @@ const App: Component<
 };
 
 App.style = css`
+	@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap");
 	@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0");
 
 	:scope {
@@ -128,7 +129,14 @@ App.style = css`
 		left: 0;
 
 		padding: 0;
-		background: black;
+		background: #000000;
+		color: #ffffff;
+		font-family:
+			"Manrope",
+			system-ui,
+			-apple-system,
+			"Segoe UI",
+			sans-serif;
 		box-sizing: border-box;
 	}
 	.material-symbols-outlined {
@@ -147,50 +155,56 @@ App.style = css`
 	}
 	.top-bar {
 		display: flex;
-		align-items: stretch;
-		gap: 0;
+		align-items: center;
+		gap: 0.35em;
 		margin-bottom: 0;
-		border-bottom: 1px solid #4a4a4a;
-		background: #0f0f0f;
+		padding: 0 0.45em;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+		background: #000000;
 	}
 	.tab-bar {
 		display: flex;
 		flex: 1;
-		align-items: stretch;
-		gap: 0;
+		align-items: center;
+		gap: 0.15em;
+		min-width: 0;
 	}
 	.tab-button {
-		border: 1px solid transparent;
-		border-bottom: 0;
+		border: 0;
 		background: transparent;
-		color: #a8a8a8;
-		padding: 0.24em 0.62em;
-		border-radius: 0;
+		color: #8c8c8c;
+		padding: 0.34em 0.82em;
+		border-radius: 999px;
 		cursor: pointer;
-		font-size: 0.84em;
+		font-family: inherit;
+		font-size: 0.8em;
+		font-weight: 600;
+		letter-spacing: -0.01em;
 		line-height: 1.2;
 		min-height: 28px;
-		margin: 0;
+		margin: 5px 0;
 		white-space: nowrap;
 		display: inline-flex;
 		align-items: center;
+		transition:
+			background-color 160ms ease,
+			color 160ms ease;
 	}
 	.tab-button:hover {
-		background: #181818;
-		color: #d0d0d0;
+		background: #141414;
+		color: #ffffff;
 	}
 	.tab-button.active {
-		background: #1f1f1f;
-		color: #fff;
-		border-color: #4a4a4a;
-		margin-bottom: -1px;
+		background: #ffffff;
+		color: #000000;
+		font-weight: 700;
 	}
 	.top-actions {
 		display: flex;
 		align-items: center;
 		margin-left: auto;
-		padding: 0 0.35em;
-		min-height: 28px;
+		padding: 0 0.15em;
+		min-height: 40px;
 	}
 	.tab-panel {
 		flex: 1;
