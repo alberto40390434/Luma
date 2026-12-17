@@ -160,7 +160,7 @@ const GamesView: Component<
 		const rect = el.getBoundingClientRect();
 		if (!rect.width || !rect.height) return;
 		const frameWidth = game.width;
-		const frameHeight = game.height + 24;
+		const frameHeight = game.height + 32;
 		const scale = Math.min(rect.width / frameWidth, rect.height / frameHeight);
 		el.style.setProperty("--game-w", `${frameWidth}px`);
 		el.style.setProperty("--game-h", `${frameHeight}px`);
