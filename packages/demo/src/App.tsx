@@ -1,17 +1,15 @@
 import { css, createDelegate, type Component } from "dreamland/core";
 import type { Frame } from "@mercuryworkshop/scramjet-controller";
 import BrowserView from "./pages/BrowserView";
-import RequestViewer from "./pages/RequestViewer";
 import PlaygroundView from "./pages/Playground";
 import SettingsView from "./pages/SettingsPage";
 import { Omnibox } from "./pages/BrowserView";
-import { requestsState } from "./pages/RequestViewer";
 
 const App: Component<
 	{},
 	{},
 	{
-		activeTab: "browser" | "requests" | "playground" | "settings";
+		activeTab: "browser" | "coding" | "settings";
 	}
 > = function (cx) {
 	this.activeTab ??= "browser";
@@ -31,26 +29,13 @@ const App: Component<
 					</button>
 					<button
 						class={use(this.activeTab).map(
-							(tab) => `tab-button ${tab === "requests" ? "active" : ""}`,
+							(tab) => `tab-button ${tab === "coding" ? "active" : ""}`,
 						)}
 						on:click={() => {
-							this.activeTab = "requests";
+							this.activeTab = "coding";
 						}}
 					>
-						Requests{" "}
-						{use(requestsState.requests).map((requests) =>
-							requests.length ? `(${requests.length})` : "",
-						)}
-					</button>
-					<button
-						class={use(this.activeTab).map(
-							(tab) => `tab-button ${tab === "playground" ? "active" : ""}`,
-						)}
-						on:click={() => {
-							this.activeTab = "playground";
-						}}
-					>
-						Playground
+						Coding
 					</button>
 					<button
 						class={use(this.activeTab).map(
@@ -80,21 +65,11 @@ const App: Component<
 			<div
 				class={use(this.activeTab).map(
 					(tab) =>
-						`tab-panel requests-panel ${tab === "requests" ? "active" : ""}`,
-				)}
-			>
-				<RequestViewer
-					active={use(this.activeTab).map((tab) => tab === "requests")}
-				/>
-			</div>
-			<div
-				class={use(this.activeTab).map(
-					(tab) =>
-						`tab-panel playground-panel ${tab === "playground" ? "active" : ""}`,
+						`tab-panel playground-panel ${tab === "coding" ? "active" : ""}`,
 				)}
 			>
 				<PlaygroundView
-					active={use(this.activeTab).map((tab) => tab === "playground")}
+					active={use(this.activeTab).map((tab) => tab === "coding")}
 				/>
 			</div>
 			<div
@@ -204,9 +179,6 @@ App.style = css`
 	}
 	.tab-panel.active {
 		display: flex;
-	}
-	.requests-panel {
-		flex-direction: column;
 	}
 	.playground-panel {
 		width: 100%;
