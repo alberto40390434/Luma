@@ -1,6 +1,6 @@
 import { demoSettingsStore } from "./store";
 
-const CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="9" fill="none" stroke="#000000" stroke-opacity="0.55" stroke-width="3.4"/><circle cx="16" cy="16" r="9" fill="none" stroke="#ffffff" stroke-width="1.5"/><path d="M16 1.5v4M16 26.5v4M1.5 16h4M26.5 16h4" stroke="#000000" stroke-opacity="0.55" stroke-width="3.4" stroke-linecap="round"/><path d="M16 1.5v4M16 26.5v4M1.5 16h4M26.5 16h4" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.1" fill="#d97757"/></svg>`;
+const CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6.5" fill="#d97757" fill-opacity="0.14"/><path d="M16 2.5V8M16 24V29.5M2.5 16H8M24 16H29.5" stroke="#000000" stroke-opacity="0.55" stroke-width="3.8" stroke-linecap="round"/><path d="M16 2.5V8M16 24V29.5M2.5 16H8M24 16H29.5" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="16" r="3.3" fill="#000000" fill-opacity="0.5"/><circle cx="16" cy="16" r="2.2" fill="#d97757"/></svg>`;
 const CURSOR_HIDE_RULE = "html, html * { cursor: none !important; }";
 const OVERLAY_STYLE_ID = "luma-cursor-overlay-style";
 const HIDE_STYLE_ID = "luma-cursor-style";

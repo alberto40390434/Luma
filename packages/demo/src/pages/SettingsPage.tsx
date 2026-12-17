@@ -249,7 +249,7 @@ const SettingsView: Component<
 					</span>
 				</span>
 				<span class="hint">
-					A white ring and crosshair with a Luma orange center dot.
+					Minimal white ticks and a soft glow with a Luma orange center dot.
 				</span>
 			</label>
 
