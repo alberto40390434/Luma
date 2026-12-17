@@ -35,10 +35,19 @@ const OVERLAY_CSS = `
 }
 `;
 
+const FOLLOW_SPEED = 16;
+
 let cursorEnabled = false;
 let overlay: HTMLDivElement | null = null;
 let cursorDown = false;
 let parentBound = false;
+let targetX = 0;
+let targetY = 0;
+let followX = 0;
+let followY = 0;
+let overlayVisible = false;
+let followFrame = 0;
+let lastFrameTime = 0;
 const attachedDocuments = new WeakSet<Document>();
 
 function ensureOverlay() {
@@ -79,20 +88,74 @@ function removeHideStyle(doc: Document) {
 	doc.getElementById(HIDE_STYLE_ID)?.remove();
 }
 
+function renderOverlay() {
+	const el = ensureOverlay();
+	if (!el) return;
+	el.style.transform = `translate3d(${followX - 16}px, ${followY - 16}px, 0)`;
+	el.classList.toggle("visible", overlayVisible);
+	el.classList.toggle("clicking", overlayVisible && cursorDown);
+}
+
+function stepOverlay(now: number) {
+	followFrame = 0;
+	if (!cursorEnabled || !overlayVisible) return;
+	if (!ensureOverlay()) return;
+	const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+	lastFrameTime = now;
+	const ease = 1 - Math.exp(-FOLLOW_SPEED * dt);
+	followX += (targetX - followX) * ease;
+	followY += (targetY - followY) * ease;
+	if (
+		Math.abs(targetX - followX) < 0.06 &&
+		Math.abs(targetY - followY) < 0.06
+	) {
+		followX = targetX;
+		followY = targetY;
+		renderOverlay();
+		return;
+	}
+	renderOverlay();
+	followFrame = requestAnimationFrame(stepOverlay);
+}
+
+function startFollow() {
+	if (followFrame || typeof requestAnimationFrame === "undefined") return;
+	lastFrameTime = performance.now();
+	followFrame = requestAnimationFrame(stepOverlay);
+}
+
 function positionOverlay(x: number, y: number, active = true) {
 	const el = ensureOverlay();
 	if (!el) return;
 	if (!cursorEnabled) {
+		overlayVisible = false;
 		el.classList.remove("visible", "clicking");
 		return;
 	}
-	el.style.transform = `translate3d(${x - 16}px, ${y - 16}px, 0)`;
-	el.classList.toggle("visible", active);
-	el.classList.toggle("clicking", active && cursorDown);
+	if (!active) {
+		hideOverlay();
+		return;
+	}
+	targetX = x;
+	targetY = y;
+	if (!overlayVisible) {
+		followX = x;
+		followY = y;
+		overlayVisible = true;
+		renderOverlay();
+		return;
+	}
+	renderOverlay();
+	startFollow();
 }
 
 function hideOverlay() {
 	cursorDown = false;
+	overlayVisible = false;
+	if (followFrame && typeof cancelAnimationFrame !== "undefined") {
+		cancelAnimationFrame(followFrame);
+		followFrame = 0;
+	}
 	overlay?.classList.remove("visible", "clicking");
 }
 
