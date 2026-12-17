@@ -2,12 +2,16 @@ import { css, type Component } from "dreamland/core";
 
 const GAME_FEED_URL =
 	"https://rss.gamemonetize.com/rssfeed.php?format=json&category=All&type=html5&popularity=mostplayed&company=All&amount=All";
-const GAMES_CACHE_KEY = "luma-demo-games-v1";
+const ROCKET_GAMES_URL = "./rocket-games.json";
+const GAMES_CACHE_KEY = "luma-demo-games-v2";
+const GAME_MUTE_KEY = "luma-demo-games-muted";
 const GAMES_CACHE_TTL = 1000 * 60 * 60 * 12;
 const PAGE_SIZE = 48;
 
 let stageElement: HTMLElement | null = null;
 let stageObserver: ResizeObserver | null = null;
+
+type GameSource = "gamemonetize" | "rocketgames";
 
 type GameEntry = {
 	id: string;
@@ -18,6 +22,7 @@ type GameEntry = {
 	thumb: string;
 	width: number;
 	height: number;
+	source: GameSource;
 };
 
 type RawGame = {
@@ -29,6 +34,7 @@ type RawGame = {
 	thumb?: string;
 	width?: string | number;
 	height?: string | number;
+	source?: string;
 };
 
 type GamesCache = {
@@ -37,7 +43,10 @@ type GamesCache = {
 	games: GameEntry[];
 };
 
-function normalizeGames(raw: unknown): GameEntry[] {
+function normalizeGames(
+	raw: unknown,
+	defaultSource: GameSource = "gamemonetize",
+): GameEntry[] {
 	if (!Array.isArray(raw)) return [];
 	const seen = new Set<string>();
 	const games: GameEntry[] = [];
@@ -51,6 +60,10 @@ function normalizeGames(raw: unknown): GameEntry[] {
 		seen.add(id);
 		const width = Number(entry?.width);
 		const height = Number(entry?.height);
+		const source: GameSource =
+			entry?.source === "rocketgames" || defaultSource === "rocketgames"
+				? "rocketgames"
+				: "gamemonetize";
 		games.push({
 			id,
 			title,
@@ -60,6 +73,7 @@ function normalizeGames(raw: unknown): GameEntry[] {
 			thumb: String(entry?.thumb ?? "").trim(),
 			width: Number.isFinite(width) && width > 0 ? width : 800,
 			height: Number.isFinite(height) && height > 0 ? height : 600,
+			source,
 		});
 	}
 	return games;
@@ -71,7 +85,7 @@ function readGamesCache(): GamesCache | null {
 		if (!raw) return null;
 		const parsed = JSON.parse(raw) as Partial<GamesCache>;
 		if (
-			parsed?.version !== 1 ||
+			parsed?.version !== 2 ||
 			typeof parsed.savedAt !== "number" ||
 			!Array.isArray(parsed.games) ||
 			!parsed.games.length
@@ -79,7 +93,7 @@ function readGamesCache(): GamesCache | null {
 			return null;
 		}
 		return {
-			version: 1,
+			version: 2,
 			savedAt: parsed.savedAt,
 			games: normalizeGames(parsed.games),
 		};
@@ -91,12 +105,43 @@ function readGamesCache(): GamesCache | null {
 function writeGamesCache(games: GameEntry[]) {
 	try {
 		const payload: GamesCache = {
-			version: 1,
+			version: 2,
 			savedAt: Date.now(),
 			games,
 		};
+		localStorage.removeItem("luma-demo-games-v1");
 		localStorage.setItem(GAMES_CACHE_KEY, JSON.stringify(payload));
 	} catch {}
+}
+
+function readMutedPreference() {
+	try {
+		return localStorage.getItem(GAME_MUTE_KEY) === "true";
+	} catch {
+		return false;
+	}
+}
+
+function writeMutedPreference(muted: boolean) {
+	try {
+		localStorage.setItem(GAME_MUTE_KEY, String(muted));
+	} catch {}
+}
+
+async function fetchGameMonetizeGames() {
+	const response = await fetch(GAME_FEED_URL, { cache: "no-store" });
+	if (!response.ok) {
+		throw new Error(`Game feed returned ${response.status}`);
+	}
+	return normalizeGames(await response.json(), "gamemonetize");
+}
+
+async function fetchRocketGames() {
+	const response = await fetch(ROCKET_GAMES_URL);
+	if (!response.ok) {
+		throw new Error(`Classic catalog returned ${response.status}`);
+	}
+	return normalizeGames(await response.json(), "rocketgames");
 }
 
 function getCategories(games: GameEntry[]) {
@@ -159,6 +204,118 @@ const AD_GUARD_SCRIPT = `
 		try { if (NativeURL.parse) LumaURL.parse = NativeURL.parse.bind(NativeURL); } catch (e) {}
 		try { window.URL = LumaURL; } catch (e) {}
 	}
+	var muteState = __LUMA_INITIAL_MUTED__;
+	var audioEntries = [];
+	var masterNodes = new WeakSet();
+	var contextMasters = new WeakMap();
+	var savedMedia = new WeakMap();
+	var trackedMedia = new Set();
+	var nativeConnect = window.AudioNode ? AudioNode.prototype.connect : null;
+	if (nativeConnect) {
+		AudioNode.prototype.connect = function (dest) {
+			if (dest && this.context && dest === this.context.destination && !masterNodes.has(this)) {
+				var master = contextMasters.get(this.context);
+				if (master) {
+					var args = Array.prototype.slice.call(arguments);
+					args[0] = master;
+					return nativeConnect.apply(this, args);
+				}
+			}
+			return nativeConnect.apply(this, arguments);
+		};
+	}
+	function wrapAudioContext(Native) {
+		if (!Native) return null;
+		function LumaAudioContext() {
+			var ctx = Reflect.construct(Native, arguments);
+			try {
+				if (nativeConnect && ctx.createGain) {
+					var master = ctx.createGain();
+					master.gain.value = muteState ? 0 : 1;
+					masterNodes.add(master);
+					contextMasters.set(ctx, master);
+					nativeConnect.call(master, ctx.destination);
+					audioEntries.push({ ctx: ctx, master: master });
+				}
+			} catch (e) {}
+			return ctx;
+		}
+		LumaAudioContext.prototype = Native.prototype;
+		return LumaAudioContext;
+	}
+	var audioContextCtor = window.AudioContext || window.webkitAudioContext;
+	if (audioContextCtor) {
+		var wrappedAudioContext = wrapAudioContext(audioContextCtor);
+		try { window.AudioContext = wrappedAudioContext; } catch (e) {}
+		try { if (window.webkitAudioContext) window.webkitAudioContext = wrappedAudioContext; } catch (e) {}
+	}
+	function applyMedia(el) {
+		if (!el || (el.tagName !== "AUDIO" && el.tagName !== "VIDEO")) return;
+		trackedMedia.add(el);
+		if (muteState) {
+			if (!savedMedia.has(el)) savedMedia.set(el, el.muted);
+			if (!el.muted) el.muted = true;
+		} else if (savedMedia.has(el)) {
+			el.muted = savedMedia.get(el);
+			savedMedia.delete(el);
+		}
+	}
+	function scanMedia(root) {
+		if (!root) return;
+		if (root.tagName === "AUDIO" || root.tagName === "VIDEO") applyMedia(root);
+		if (typeof root.querySelectorAll !== "function") return;
+		var list = root.querySelectorAll("audio,video");
+		for (var i = 0; i < list.length; i++) applyMedia(list[i]);
+	}
+	try {
+		if (window.HTMLMediaElement && HTMLMediaElement.prototype.play) {
+			var nativePlay = HTMLMediaElement.prototype.play;
+			HTMLMediaElement.prototype.play = function () {
+				applyMedia(this);
+				return nativePlay.apply(this, arguments);
+			};
+		}
+	} catch (e) {}
+	try {
+		if (window.Audio) {
+			var NativeAudio = window.Audio;
+			function LumaAudio() {
+				var el = Reflect.construct(NativeAudio, arguments);
+				applyMedia(el);
+				return el;
+			}
+			LumaAudio.prototype = NativeAudio.prototype;
+			window.Audio = LumaAudio;
+		}
+	} catch (e) {}
+	try {
+		var mediaObserver = new MutationObserver(function (records) {
+			for (var i = 0; i < records.length; i++) {
+				var added = records[i].addedNodes;
+				for (var j = 0; j < added.length; j++) scanMedia(added[j]);
+			}
+		});
+		mediaObserver.observe(document.documentElement || document, { childList: true, subtree: true });
+		scanMedia(document.documentElement || document);
+		document.addEventListener("DOMContentLoaded", function () { scanMedia(document.documentElement || document); });
+	} catch (e) {}
+	window.__lumaSetMuted = function (value) {
+		muteState = !!value;
+		for (var i = 0; i < audioEntries.length; i++) {
+			try { audioEntries[i].master.gain.value = muteState ? 0 : 1; } catch (e) {}
+		}
+		trackedMedia.forEach(function (el) { applyMedia(el); });
+		scanMedia(document.documentElement || document);
+		return muteState;
+	};
+	window.__lumaMuted = function () { return muteState; };
+	window.__lumaAudioState = function () {
+		return {
+			muted: muteState,
+			contexts: audioEntries.length,
+			gains: audioEntries.map(function (entry) { return entry.master.gain.value; })
+		};
+	};
 	var hostBlock = ${AD_HOST_PATTERN.toString()};
 	function isAdUrl(value) {
 		if (!value) return false;
@@ -218,7 +375,7 @@ function isAdScriptUrl(value: string, baseUrl: string) {
 	return false;
 }
 
-function buildCleanGameHtml(html: string, gameUrl: string) {
+function buildCleanGameHtml(html: string, gameUrl: string, muted = false) {
 	const doc = new DOMParser().parseFromString(html, "text/html");
 	doc.querySelectorAll("script").forEach((script) => {
 		const src = script.getAttribute("src") || "";
@@ -234,7 +391,10 @@ function buildCleanGameHtml(html: string, gameUrl: string) {
 	base.href = gameUrl;
 	doc.head.prepend(base);
 	const guard = doc.createElement("script");
-	guard.textContent = AD_GUARD_SCRIPT;
+	guard.textContent = AD_GUARD_SCRIPT.replace(
+		"__LUMA_INITIAL_MUTED__",
+		muted ? "true" : "false",
+	);
 	doc.head.insertBefore(guard, base.nextSibling);
 	return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
 }
@@ -256,6 +416,7 @@ const GamesView: Component<
 		gameLoading: boolean;
 		gameError: string;
 		gameFrameHtml: string;
+		muted: boolean;
 	}
 > = function (cx) {
 	this.games ??= [];
@@ -269,6 +430,7 @@ const GamesView: Component<
 	this.gameLoading ??= false;
 	this.gameError ??= "";
 	this.gameFrameHtml ??= "";
+	this.muted ??= readMutedPreference();
 	let gameLoadToken = 0;
 
 	const fitStage = () => {
@@ -317,24 +479,31 @@ const GamesView: Component<
 		}
 		this.loading = this.games.length === 0;
 		this.error = "";
-		try {
-			const response = await fetch(GAME_FEED_URL, { cache: "no-store" });
-			if (!response.ok) {
-				throw new Error(`Game feed returned ${response.status}`);
+		const existing = this.games;
+		const results = await Promise.allSettled([
+			fetchGameMonetizeGames(),
+			fetchRocketGames(),
+		]);
+		const pick = (index: number, source: GameSource) => {
+			const result = results[index];
+			if (result.status === "fulfilled" && result.value.length) {
+				return result.value;
 			}
-			const raw = await response.json();
-			const games = normalizeGames(raw);
-			if (!games.length) throw new Error("The game feed was empty.");
-			this.games = games;
-			this.loaded = true;
-			this.loading = false;
-			writeGamesCache(games);
-		} catch {
-			this.loading = false;
-			if (!this.games.length) {
+			return existing.filter((game) => game.source === source);
+		};
+		const games = [...pick(0, "gamemonetize"), ...pick(1, "rocketgames")];
+		this.loading = false;
+		if (!games.length) {
+			if (!existing.length) {
 				this.error =
 					"Could not load the game library. Check your connection and try again.";
 			}
+			return;
+		}
+		this.games = games;
+		this.loaded = true;
+		if (results.some((result) => result.status === "fulfilled")) {
+			writeGamesCache(games);
 		}
 	};
 
@@ -357,6 +526,43 @@ const GamesView: Component<
 		this.searchQuery = "";
 		this.category = "All";
 		this.visibleCount = PAGE_SIZE;
+	};
+
+	const syncMuteButton = () => {
+		const button = document.querySelector(
+			".games-mute",
+		) as HTMLButtonElement | null;
+		if (!button) return;
+		button.classList.toggle("is-muted", this.muted);
+		button.setAttribute("aria-pressed", String(this.muted));
+		const labelText = this.muted ? "Unmute game" : "Mute game";
+		button.title = labelText;
+		button.setAttribute("aria-label", labelText);
+		const icon = button.querySelector(".games-mute-icon");
+		if (icon) icon.textContent = this.muted ? "volume_off" : "volume_up";
+		const label = button.querySelector(".games-mute-label");
+		if (label) label.textContent = this.muted ? "Unmute" : "Mute";
+	};
+
+	const applyMuteToFrame = () => {
+		const frame = document.querySelector(
+			".games-frame",
+		) as HTMLIFrameElement | null;
+		try {
+			const win = frame?.contentWindow as
+				| (Window & { __lumaSetMuted?: (muted: boolean) => boolean })
+				| null;
+			if (win && typeof win.__lumaSetMuted === "function") {
+				win.__lumaSetMuted(this.muted);
+			}
+		} catch {}
+	};
+
+	const toggleMute = () => {
+		this.muted = !this.muted;
+		writeMutedPreference(this.muted);
+		syncMuteButton();
+		applyMuteToFrame();
 	};
 
 	const syncPlayer = () => {
@@ -382,6 +588,7 @@ const GamesView: Component<
 		) {
 			frame.setAttribute("srcdoc", this.gameFrameHtml);
 		}
+		syncMuteButton();
 	};
 
 	const loadGame = async (game: GameEntry) => {
@@ -396,7 +603,7 @@ const GamesView: Component<
 				throw new Error(`Game returned ${response.status}`);
 			}
 			const html = await response.text();
-			const cleanHtml = buildCleanGameHtml(html, game.url);
+			const cleanHtml = buildCleanGameHtml(html, game.url, this.muted);
 			if (token !== gameLoadToken) return;
 			this.gameFrameHtml = cleanHtml;
 			requestAnimationFrame(syncPlayer);
@@ -550,7 +757,7 @@ const GamesView: Component<
 										{filtered.length.toLocaleString()} games
 									</span>
 									<span class="games-results-credit">
-										Game catalog by GameMonetize
+										Game catalogs by GameMonetize and RocketGames
 									</span>
 								</div>
 								<div class="games-grid">
@@ -624,6 +831,21 @@ const GamesView: Component<
 								<span>{game.category}</span>
 							</div>
 							<div class="games-player-spacer"></div>
+							<button
+								type="button"
+								class="games-mute"
+								aria-pressed={String(this.muted)}
+								aria-label={this.muted ? "Unmute game" : "Mute game"}
+								title={this.muted ? "Unmute game" : "Mute game"}
+								on:click={toggleMute}
+							>
+								<span class="material-symbols-outlined games-mute-icon">
+									{this.muted ? "volume_off" : "volume_up"}
+								</span>
+								<span class="games-mute-label">
+									{this.muted ? "Unmute" : "Mute"}
+								</span>
+							</button>
 						</div>
 						<div class="games-stage">
 							<div class="games-game-loading">
@@ -649,6 +871,7 @@ const GamesView: Component<
 										if (frame.getAttribute("srcdoc")) {
 											this.gameLoading = false;
 											syncPlayer();
+											applyMuteToFrame();
 										}
 									}}
 								></iframe>
@@ -1118,6 +1341,39 @@ GamesView.style = css`
 	}
 	.games-player-spacer {
 		flex: 1;
+	}
+	.games-mute {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		padding: 0.38em 0.85em 0.38em 0.62em;
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 999px;
+		background: #0a0a0a;
+		color: #e5e5e5;
+		font: inherit;
+		font-size: 0.78rem;
+		font-weight: 600;
+		white-space: nowrap;
+		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			border-color 150ms ease,
+			color 150ms ease;
+	}
+	.games-mute:hover {
+		border-color: rgba(255, 255, 255, 0.32);
+		background: #141414;
+		color: #ffffff;
+	}
+	.games-mute.is-muted {
+		border-color: rgba(217, 119, 87, 0.6);
+		background: rgba(217, 119, 87, 0.12);
+		color: #f0b199;
+	}
+	.games-mute .material-symbols-outlined {
+		font-size: 16px;
 	}
 	.games-stage {
 		position: relative;
