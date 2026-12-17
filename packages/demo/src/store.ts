@@ -44,6 +44,15 @@ export const SEARCH_ENGINES = [
 
 export type SearchEngine = (typeof SEARCH_ENGINES)[number]["value"];
 
+export const BACKGROUNDS = [
+	{ value: "dots", label: "Reactive Dots" },
+	{ value: "ripple", label: "Ripple Field" },
+	{ value: "grid", label: "Warped Grid" },
+	{ value: "aurora", label: "Aurora Glow" },
+] as const;
+
+export type BackgroundStyle = (typeof BACKGROUNDS)[number]["value"];
+
 export type CloakPreset =
 	| "off"
 	| "docs"
@@ -121,6 +130,7 @@ const DEFAULT_WISP_URL = import.meta.env.VITE_WISP_URL;
 const DEFAULT_TRANSPORT: AvailableTransports = "libcurl";
 const DEFAULT_HOME_URL = "https://duckduckgo.com/";
 const DEFAULT_SEARCH_ENGINE: SearchEngine = "duckduckgo";
+const DEFAULT_BACKGROUND: BackgroundStyle = "dots";
 const DEFAULT_CLOAK_PRESET: CloakPreset = "off";
 const DEFAULT_CLOAK_TITLE = "Luma";
 const DEFAULT_CLOAK_FAVICON = "";
@@ -132,6 +142,7 @@ export const demoSettingsStore = createStore(
 		wispUrl: DEFAULT_WISP_URL,
 		homeUrl: DEFAULT_HOME_URL,
 		searchEngine: DEFAULT_SEARCH_ENGINE as SearchEngine,
+		background: DEFAULT_BACKGROUND as BackgroundStyle,
 		cloakPreset: DEFAULT_CLOAK_PRESET as CloakPreset,
 		cloakTitle: DEFAULT_CLOAK_TITLE,
 		cloakFavicon: DEFAULT_CLOAK_FAVICON,
@@ -145,6 +156,11 @@ export const demoSettingsStore = createStore(
 );
 
 // Fill in fields added after settings were first saved.
+if (
+	!BACKGROUNDS.some((option) => option.value === demoSettingsStore.background)
+) {
+	demoSettingsStore.background = DEFAULT_BACKGROUND;
+}
 if (
 	!CLOAK_PRESETS.some(
 		(preset) => preset.value === demoSettingsStore.cloakPreset,
@@ -199,6 +215,13 @@ export function normalizeSearchEngine(value: string): SearchEngine {
 		return value as SearchEngine;
 	}
 	throw new TypeError(`Unknown search engine: ${value}`);
+}
+
+export function normalizeBackground(value: string): BackgroundStyle {
+	if (BACKGROUNDS.some((option) => option.value === value)) {
+		return value as BackgroundStyle;
+	}
+	throw new TypeError(`Unknown background option: ${value}`);
 }
 
 export function normalizeCloakPreset(value: string): CloakPreset {
@@ -367,6 +390,7 @@ export const demoSettingsDefaults = {
 	transport: DEFAULT_TRANSPORT,
 	homeUrl: normalizeHomeUrl(DEFAULT_HOME_URL),
 	searchEngine: DEFAULT_SEARCH_ENGINE,
+	background: DEFAULT_BACKGROUND,
 	cloakPreset: DEFAULT_CLOAK_PRESET,
 	cloakTitle: DEFAULT_CLOAK_TITLE,
 	cloakFavicon: DEFAULT_CLOAK_FAVICON,

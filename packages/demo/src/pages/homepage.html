@@ -71,27 +71,13 @@
 					);
 				pointer-events: none;
 			}
-			.stage::after {
-				content: "";
+			#luma-bg {
 				position: absolute;
 				inset: 0;
 				z-index: -1;
-				background-image: radial-gradient(
-					rgba(255, 255, 255, 0.16) 1px,
-					transparent 1px
-				);
-				background-size: 28px 28px;
-				opacity: 0.32;
-				-webkit-mask-image: radial-gradient(
-					circle at 50% 44%,
-					#000000 0%,
-					transparent 68%
-				);
-				mask-image: radial-gradient(
-					circle at 50% 44%,
-					#000000 0%,
-					transparent 68%
-				);
+				display: block;
+				width: 100%;
+				height: 100%;
 				pointer-events: none;
 			}
 			.hero {
@@ -267,7 +253,8 @@
 		</style>
 	</head>
 	<body>
-		<main class="stage">
+		<main class="stage" data-background="{{BACKGROUND}}">
+			<canvas id="luma-bg" aria-hidden="true"></canvas>
 			<div class="hero">
 				<div class="brand">
 					<svg class="logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -333,12 +320,393 @@
 			const form = document.getElementById("search-form");
 			const input = document.getElementById("search-input");
 			const engineName = document.getElementById("search-engine-name");
+			const stage = document.querySelector(".stage");
+			const canvas = document.getElementById("luma-bg");
+			const ctx = canvas.getContext("2d");
+			const reducedMotion = window.matchMedia(
+				"(prefers-reduced-motion: reduce)",
+			).matches;
+			const BG_VALUES = ["dots", "ripple", "grid", "aurora"];
+
+			let backgroundStyle = BG_VALUES.includes(stage.dataset.background)
+				? stage.dataset.background
+				: "dots";
+			let width = 1;
+			let height = 1;
+			let dots = [];
+			let time = 0;
+			let lastFrame = performance.now();
+			let warp = 0;
+
+			const pointer = {
+				x: 0,
+				y: 0,
+				tx: 0,
+				ty: 0,
+				active: false,
+				strength: 0,
+			};
+
 			const setSearchEngine = (label) => {
 				if (typeof label !== "string" || !label.trim()) return;
 				const clean = label.trim();
 				input.placeholder = `Search with ${clean}`;
 				engineName.textContent = clean;
 			};
+
+			const rebuildDots = () => {
+				dots = [];
+				const spacing = 28;
+				const cols = Math.ceil(width / spacing) + 2;
+				const rows = Math.ceil(height / spacing) + 2;
+				const offsetX = (width - (cols - 1) * spacing) / 2;
+				const offsetY = (height - (rows - 1) * spacing) / 2;
+				for (let r = 0; r < rows; r++) {
+					for (let c = 0; c < cols; c++) {
+						dots.push({
+							x: offsetX + c * spacing,
+							y: offsetY + r * spacing,
+							bulge: 0,
+						});
+					}
+				}
+			};
+
+			const drawPointerGlow = (radius, alpha) => {
+				if (pointer.strength <= 0.01) return;
+				const glow = ctx.createRadialGradient(
+					pointer.x,
+					pointer.y,
+					0,
+					pointer.x,
+					pointer.y,
+					radius,
+				);
+				glow.addColorStop(0, `rgba(217, 119, 87, ${alpha * pointer.strength})`);
+				glow.addColorStop(
+					0.55,
+					`rgba(217, 119, 87, ${alpha * 0.28 * pointer.strength})`,
+				);
+				glow.addColorStop(1, "rgba(217, 119, 87, 0)");
+				ctx.fillStyle = glow;
+				ctx.fillRect(0, 0, width, height);
+			};
+
+			const drawDots = (dt) => {
+				drawPointerGlow(230, 0.12);
+				const influence = 170;
+				const ease = reducedMotion ? 1 : 1 - Math.pow(0.84, dt * 60);
+				for (const dot of dots) {
+					let target = 0;
+					if (pointer.active && !reducedMotion) {
+						const dx = dot.x - pointer.x;
+						const dy = dot.y - pointer.y;
+						const dist = Math.hypot(dx, dy);
+						if (dist < influence) {
+							const f = 1 - dist / influence;
+							target = f * f * (3 - 2 * f);
+						}
+					}
+					dot.bulge += (target - dot.bulge) * ease;
+					const b = dot.bulge;
+					const radius = 1.15 + b * 5.4;
+					const alpha = 0.16 + b * 0.54;
+					if (b > 0.02) {
+						ctx.beginPath();
+						ctx.arc(dot.x, dot.y, radius + 3 + b * 5, 0, Math.PI * 2);
+						ctx.fillStyle = `rgba(217, 119, 87, ${0.12 * b})`;
+						ctx.fill();
+					}
+					ctx.beginPath();
+					ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
+					ctx.fillStyle = `rgba(255, ${Math.round(255 - b * 38)}, ${Math.round(255 - b * 72)}, ${alpha})`;
+					ctx.fill();
+				}
+			};
+
+			const drawRipple = () => {
+				if (pointer.strength > 0.01) {
+					drawPointerGlow(250, 0.09);
+					const maxRadius = 290;
+					for (let i = 0; i < 4; i++) {
+						const radius = (time * 55 + i * 72) % maxRadius;
+						const fade = Math.max(0, 1 - radius / maxRadius);
+						ctx.beginPath();
+						ctx.arc(pointer.x, pointer.y, radius, 0, Math.PI * 2);
+						ctx.strokeStyle = `rgba(217, 119, 87, ${0.16 * fade * pointer.strength})`;
+						ctx.lineWidth = 1;
+						ctx.stroke();
+					}
+				}
+				const maxDist = 280;
+				for (const dot of dots) {
+					const dx = dot.x - pointer.x;
+					const dy = dot.y - pointer.y;
+					const dist = Math.hypot(dx, dy);
+					let wave = 0;
+					if (dist > 0.01 && dist < maxDist) {
+						const falloff = Math.pow(1 - dist / maxDist, 1.5);
+						wave =
+							Math.sin(dist / 16 - time * 3.4) * falloff * pointer.strength;
+					}
+					const push = wave * 7;
+					const nx = dot.x + (dx / (dist || 1)) * push;
+					const ny = dot.y + (dy / (dist || 1)) * push;
+					const strength = Math.abs(wave);
+					const radius = 1.1 + strength * 2.6;
+					const alpha = 0.15 + strength * 0.55;
+					if (strength > 0.04) {
+						ctx.beginPath();
+						ctx.arc(nx, ny, radius + 2.5, 0, Math.PI * 2);
+						ctx.fillStyle = `rgba(217, 119, 87, ${0.1 * strength})`;
+						ctx.fill();
+					}
+					ctx.beginPath();
+					ctx.arc(nx, ny, radius, 0, Math.PI * 2);
+					ctx.fillStyle = `rgba(255, ${Math.round(255 - strength * 45)}, ${Math.round(255 - strength * 80)}, ${alpha})`;
+					ctx.fill();
+				}
+			};
+
+			const drawGrid = (dt) => {
+				const targetWarp = pointer.active && !reducedMotion ? 1 : 0;
+				const warpEase = reducedMotion ? 1 : 1 - Math.pow(0.86, dt * 60);
+				warp += (targetWarp - warp) * warpEase;
+				drawPointerGlow(230, 0.1);
+				const grid = 44;
+				const influence = 200;
+				const cols = Math.ceil(width / grid) + 2;
+				const rows = Math.ceil(height / grid) + 2;
+				const offsetX = (width - (cols - 1) * grid) / 2;
+				const offsetY = (height - (rows - 1) * grid) / 2;
+				const pts = [];
+				for (let r = 0; r < rows; r++) {
+					const row = [];
+					for (let c = 0; c < cols; c++) {
+						const bx = offsetX + c * grid;
+						const by = offsetY + r * grid;
+						let x = bx;
+						let y = by;
+						let f = 0;
+						if (warp > 0.001) {
+							const dx = bx - pointer.x;
+							const dy = by - pointer.y;
+							const dist = Math.hypot(dx, dy);
+							if (dist > 0.001 && dist < influence) {
+								const raw = 1 - dist / influence;
+								f = raw * raw * (3 - 2 * raw) * warp;
+								const push = f * 32;
+								x = bx + (dx / dist) * push;
+								y = by + (dy / dist) * push;
+							}
+						}
+						row.push({ x: x, y: y, f: f });
+					}
+					pts.push(row);
+				}
+				ctx.beginPath();
+				for (let r = 0; r < rows; r++) {
+					ctx.moveTo(pts[r][0].x, pts[r][0].y);
+					for (let c = 1; c < cols; c++) {
+						ctx.lineTo(pts[r][c].x, pts[r][c].y);
+					}
+				}
+				for (let c = 0; c < cols; c++) {
+					ctx.moveTo(pts[0][c].x, pts[0][c].y);
+					for (let r = 1; r < rows; r++) {
+						ctx.lineTo(pts[r][c].x, pts[r][c].y);
+					}
+				}
+				ctx.strokeStyle = "rgba(255, 255, 255, 0.075)";
+				ctx.lineWidth = 1;
+				ctx.stroke();
+				for (let r = 0; r < rows; r++) {
+					for (let c = 0; c < cols; c++) {
+						const p = pts[r][c];
+						if (p.f < 0.03) continue;
+						ctx.beginPath();
+						ctx.arc(p.x, p.y, 1.1 + p.f * 2.4, 0, Math.PI * 2);
+						ctx.fillStyle = `rgba(255, 240, 232, ${0.12 + p.f * 0.65})`;
+						ctx.fill();
+						if (p.f > 0.25) {
+							ctx.beginPath();
+							ctx.arc(p.x, p.y, 4 + p.f * 3, 0, Math.PI * 2);
+							ctx.fillStyle = `rgba(217, 119, 87, ${0.1 * p.f})`;
+							ctx.fill();
+						}
+					}
+				}
+			};
+
+			const drawAurora = () => {
+				const blobs = [
+					{
+						x: 0.26,
+						y: 0.34,
+						r: 0.55,
+						color: "217, 119, 87",
+						alpha: 0.2,
+						phase: 0,
+					},
+					{
+						x: 0.74,
+						y: 0.48,
+						r: 0.5,
+						color: "255, 196, 150",
+						alpha: 0.1,
+						phase: 2.1,
+					},
+					{
+						x: 0.5,
+						y: 0.82,
+						r: 0.52,
+						color: "150, 92, 86",
+						alpha: 0.17,
+						phase: 4.2,
+					},
+					{
+						x: 0.18,
+						y: 0.82,
+						r: 0.4,
+						color: "117, 112, 255",
+						alpha: 0.06,
+						phase: 5.4,
+					},
+				];
+				ctx.save();
+				ctx.globalCompositeOperation = "lighter";
+				const pullX = (pointer.x / width - 0.5) * 0.08 * pointer.strength;
+				const pullY = (pointer.y / height - 0.5) * 0.08 * pointer.strength;
+				for (const blob of blobs) {
+					const bx =
+						width *
+						(blob.x + Math.sin(time * 0.22 + blob.phase) * 0.075 + pullX);
+					const by =
+						height *
+						(blob.y + Math.cos(time * 0.19 + blob.phase) * 0.065 + pullY);
+					const br =
+						Math.max(width, height) *
+						blob.r *
+						(0.92 + Math.sin(time * 0.35 + blob.phase) * 0.08);
+					const g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+					g.addColorStop(
+						0,
+						`rgba(${blob.color}, ${blob.alpha * (0.85 + 0.15 * pointer.strength)})`,
+					);
+					g.addColorStop(0.55, `rgba(${blob.color}, ${blob.alpha * 0.32})`);
+					g.addColorStop(1, `rgba(${blob.color}, 0)`);
+					ctx.fillStyle = g;
+					ctx.fillRect(0, 0, width, height);
+				}
+				ctx.restore();
+				if (pointer.strength > 0.01) {
+					const glow = ctx.createRadialGradient(
+						pointer.x,
+						pointer.y,
+						0,
+						pointer.x,
+						pointer.y,
+						230,
+					);
+					glow.addColorStop(
+						0,
+						`rgba(255, 225, 205, ${0.16 * pointer.strength})`,
+					);
+					glow.addColorStop(
+						0.45,
+						`rgba(217, 119, 87, ${0.1 * pointer.strength})`,
+					);
+					glow.addColorStop(1, "rgba(217, 119, 87, 0)");
+					ctx.save();
+					ctx.globalCompositeOperation = "lighter";
+					ctx.fillStyle = glow;
+					ctx.fillRect(0, 0, width, height);
+					ctx.restore();
+				}
+			};
+
+			const draw = (dt) => {
+				if (!ctx) return;
+				ctx.clearRect(0, 0, width, height);
+				if (backgroundStyle === "dots") drawDots(dt);
+				else if (backgroundStyle === "ripple") drawRipple();
+				else if (backgroundStyle === "grid") drawGrid(dt);
+				else if (backgroundStyle === "aurora") drawAurora();
+			};
+
+			const resize = () => {
+				const rect = stage.getBoundingClientRect();
+				width = Math.max(1, Math.round(rect.width));
+				height = Math.max(1, Math.round(rect.height));
+				const dpr = Math.min(window.devicePixelRatio || 1, 2);
+				canvas.width = Math.round(width * dpr);
+				canvas.height = Math.round(height * dpr);
+				ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+				if (!pointer.x && !pointer.y) {
+					pointer.x = pointer.tx = width / 2;
+					pointer.y = pointer.ty = height * 0.42;
+				}
+				rebuildDots();
+				if (reducedMotion) draw(0);
+			};
+
+			let raf = 0;
+			const frame = (now) => {
+				const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+				lastFrame = now;
+				time += dt;
+				const pointerEase = Math.min(1, dt * 12);
+				pointer.x += (pointer.tx - pointer.x) * pointerEase;
+				pointer.y += (pointer.ty - pointer.y) * pointerEase;
+				const targetStrength = pointer.active ? 1 : 0;
+				pointer.strength +=
+					(targetStrength - pointer.strength) * Math.min(1, dt * 7);
+				draw(dt);
+				raf = requestAnimationFrame(frame);
+			};
+
+			const setPointerPosition = (event) => {
+				const rect = canvas.getBoundingClientRect();
+				pointer.tx = event.clientX - rect.left;
+				pointer.ty = event.clientY - rect.top;
+				pointer.active = true;
+			};
+			const releasePointer = () => {
+				pointer.active = false;
+			};
+
+			window.addEventListener(
+				"pointermove",
+				(event) => {
+					if (event.pointerType === "touch" && !event.isPrimary) return;
+					setPointerPosition(event);
+				},
+				{ passive: true },
+			);
+			window.addEventListener(
+				"pointerdown",
+				(event) => {
+					if (event.pointerType === "touch") setPointerPosition(event);
+				},
+				{ passive: true },
+			);
+			window.addEventListener("pointerup", (event) => {
+				if (event.pointerType !== "mouse") releasePointer();
+			});
+			window.addEventListener("pointercancel", releasePointer);
+			window.addEventListener("pointerout", (event) => {
+				if (!event.relatedTarget) releasePointer();
+			});
+			window.addEventListener("blur", releasePointer);
+			document.documentElement.addEventListener("mouseleave", releasePointer);
+
+			const setBackground = (value) => {
+				if (!BG_VALUES.includes(value)) return;
+				backgroundStyle = value;
+				stage.dataset.background = value;
+				if (reducedMotion) draw(0);
+			};
+
 			form.addEventListener("submit", (event) => {
 				event.preventDefault();
 				const query = input.value.trim();
@@ -347,9 +715,16 @@
 			});
 			window.addEventListener("message", (event) => {
 				if (event.source !== window.parent) return;
-				if (!event.data || event.data.type !== "luma-search-engine") return;
-				setSearchEngine(event.data.label);
+				const data = event.data;
+				if (!data) return;
+				if (data.type === "luma-search-engine") setSearchEngine(data.label);
+				else if (data.type === "luma-background")
+					setBackground(data.background);
 			});
+
+			resize();
+			window.addEventListener("resize", resize);
+			if (!reducedMotion) raf = requestAnimationFrame(frame);
 		</script>
 	</body>
 </html>

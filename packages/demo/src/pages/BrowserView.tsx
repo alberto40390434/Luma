@@ -36,9 +36,13 @@ function navigateTo(input: string) {
 }
 
 function buildHomepageDataUrl() {
-	const realHomepage = homepage.replaceAll(
+	let realHomepage = homepage.replaceAll(
 		"{{SEARCH_ENGINE}}",
 		getSearchEngineLabel(demoSettingsStore.searchEngine),
+	);
+	realHomepage = realHomepage.replaceAll(
+		"{{BACKGROUND}}",
+		demoSettingsStore.background,
 	);
 	return `data:text/html;base64,${btoa(realHomepage)}`;
 }
@@ -219,20 +223,29 @@ const BrowserView: Component<
 		});
 		this.frameel.src = buildHomepageDataUrl();
 
-		const postSearchEngine = (engine = demoSettingsStore.searchEngine) => {
-			this.frameel.contentWindow?.postMessage(
+		const postHomePreferences = (
+			engine = demoSettingsStore.searchEngine,
+			background = demoSettingsStore.background,
+		) => {
+			const frameWindow = this.frameel.contentWindow;
+			if (!frameWindow) return;
+			frameWindow.postMessage(
 				{
 					type: "luma-search-engine",
 					label: getSearchEngineLabel(engine),
 				},
 				"*",
 			);
+			frameWindow.postMessage({ type: "luma-background", background }, "*");
 		};
 		use(demoSettingsStore.searchEngine).listen((engine) =>
-			postSearchEngine(engine),
+			postHomePreferences(engine, demoSettingsStore.background),
+		);
+		use(demoSettingsStore.background).listen((background) =>
+			postHomePreferences(demoSettingsStore.searchEngine, background),
 		);
 		this.frameel.addEventListener("load", () => {
-			if (this.frameel.src.startsWith("data:")) postSearchEngine();
+			if (this.frameel.src.startsWith("data:")) postHomePreferences();
 		});
 
 		window.addEventListener("message", (event) => {

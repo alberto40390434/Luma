@@ -3,6 +3,8 @@ import { controller, getTransport } from "..";
 import {
 	AVAILABLE_TRANSPORTS,
 	type AvailableTransports,
+	BACKGROUNDS,
+	type BackgroundStyle,
 	CLOAK_PRESETS,
 	type CloakPreset,
 	SEARCH_ENGINES,
@@ -10,6 +12,7 @@ import {
 	applyTabCloak,
 	demoSettingsDefaults,
 	demoSettingsStore,
+	normalizeBackground,
 	normalizeCloakFavicon,
 	normalizeCloakPreset,
 	normalizeCloakTitle,
@@ -27,6 +30,7 @@ const SettingsView: Component<
 		transportInput: AvailableTransports;
 		homeUrlInput: string;
 		searchEngineInput: SearchEngine;
+		backgroundInput: BackgroundStyle;
 		cloakPresetInput: CloakPreset;
 		cloakTitleInput: string;
 		cloakFaviconInput: string;
@@ -40,6 +44,7 @@ const SettingsView: Component<
 	this.transportInput ??= demoSettingsStore.transport;
 	this.homeUrlInput ??= demoSettingsStore.homeUrl;
 	this.searchEngineInput ??= demoSettingsStore.searchEngine;
+	this.backgroundInput ??= demoSettingsStore.background;
 	this.cloakPresetInput ??= demoSettingsStore.cloakPreset;
 	this.cloakTitleInput ??= demoSettingsStore.cloakTitle;
 	this.cloakFaviconInput ??= demoSettingsStore.cloakFavicon;
@@ -52,6 +57,7 @@ const SettingsView: Component<
 		this.transportInput = demoSettingsStore.transport;
 		this.homeUrlInput = demoSettingsStore.homeUrl;
 		this.searchEngineInput = demoSettingsStore.searchEngine;
+		this.backgroundInput = demoSettingsStore.background;
 		this.cloakPresetInput = demoSettingsStore.cloakPreset;
 		this.cloakTitleInput = demoSettingsStore.cloakTitle;
 		this.cloakFaviconInput = demoSettingsStore.cloakFavicon;
@@ -67,6 +73,7 @@ const SettingsView: Component<
 			const nextTransport = normalizeTransport(this.transportInput);
 			const nextHomeUrl = normalizeHomeUrl(this.homeUrlInput);
 			const nextSearchEngine = normalizeSearchEngine(this.searchEngineInput);
+			const nextBackground = normalizeBackground(this.backgroundInput);
 			const nextCloakPreset = normalizeCloakPreset(this.cloakPresetInput);
 			const nextCloakTitle = normalizeCloakTitle(this.cloakTitleInput);
 			const nextCloakFavicon = normalizeCloakFavicon(this.cloakFaviconInput);
@@ -78,6 +85,7 @@ const SettingsView: Component<
 			demoSettingsStore.transport = nextTransport;
 			demoSettingsStore.homeUrl = nextHomeUrl;
 			demoSettingsStore.searchEngine = nextSearchEngine;
+			demoSettingsStore.background = nextBackground;
 			demoSettingsStore.cloakPreset = nextCloakPreset;
 			demoSettingsStore.cloakTitle = nextCloakTitle;
 			demoSettingsStore.cloakFavicon = nextCloakFavicon;
@@ -87,6 +95,7 @@ const SettingsView: Component<
 			this.transportInput = nextTransport;
 			this.homeUrlInput = nextHomeUrl;
 			this.searchEngineInput = nextSearchEngine;
+			this.backgroundInput = nextBackground;
 			this.cloakPresetInput = nextCloakPreset;
 			this.cloakTitleInput = nextCloakTitle;
 			this.cloakFaviconInput = nextCloakFavicon;
@@ -115,6 +124,7 @@ const SettingsView: Component<
 		this.transportInput = demoSettingsDefaults.transport;
 		this.homeUrlInput = demoSettingsDefaults.homeUrl;
 		this.searchEngineInput = demoSettingsDefaults.searchEngine;
+		this.backgroundInput = demoSettingsDefaults.background;
 		this.cloakPresetInput = demoSettingsDefaults.cloakPreset;
 		this.cloakTitleInput = demoSettingsDefaults.cloakTitle;
 		this.cloakFaviconInput = demoSettingsDefaults.cloakFavicon;
@@ -194,6 +204,24 @@ const SettingsView: Component<
 				<span class="hint">
 					Used when an omnibox entry is not a URL. Searches go through the
 					proxy.
+				</span>
+			</label>
+
+			<label class="field">
+				<span class="label">Home background</span>
+				<select
+					value={use(this.backgroundInput)}
+					on:change={(e: Event) => {
+						this.backgroundInput = (e.target as HTMLSelectElement)
+							.value as BackgroundStyle;
+					}}
+				>
+					{BACKGROUNDS.map((option) => (
+						<option value={option.value}>{option.label}</option>
+					))}
+				</select>
+				<span class="hint">
+					Reactive background for the Luma home page. It reacts to your cursor.
 				</span>
 			</label>
 
