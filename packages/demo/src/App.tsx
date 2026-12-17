@@ -2,6 +2,7 @@ import { css, createDelegate, type Component } from "dreamland/core";
 import type { Frame } from "@mercuryworkshop/scramjet-controller";
 import BrowserView from "./pages/BrowserView";
 import GamesView from "./pages/GamesView";
+import MoviesView from "./pages/MoviesView";
 import PlaygroundView from "./pages/Playground";
 import SettingsView from "./pages/SettingsPage";
 import { Omnibox } from "./pages/BrowserView";
@@ -10,7 +11,7 @@ const App: Component<
 	{},
 	{},
 	{
-		activeTab: "browser" | "coding" | "games" | "settings";
+		activeTab: "browser" | "coding" | "games" | "movies" | "settings";
 	}
 > = function (cx) {
 	this.activeTab ??= "browser";
@@ -47,6 +48,16 @@ const App: Component<
 						}}
 					>
 						Games
+					</button>
+					<button
+						class={use(this.activeTab).map(
+							(tab) => `tab-button ${tab === "movies" ? "active" : ""}`,
+						)}
+						on:click={() => {
+							this.activeTab = "movies";
+						}}
+					>
+						Movies
 					</button>
 					{use(this.activeTab)
 						.map((tab) => tab === "browser")
@@ -92,6 +103,15 @@ const App: Component<
 				)}
 			>
 				<GamesView active={use(this.activeTab).map((tab) => tab === "games")} />
+			</div>
+			<div
+				class={use(this.activeTab).map(
+					(tab) => `tab-panel movies-panel ${tab === "movies" ? "active" : ""}`,
+				)}
+			>
+				<MoviesView
+					active={use(this.activeTab).map((tab) => tab === "movies")}
+				/>
 			</div>
 			<div
 				class={use(this.activeTab).map(
@@ -214,6 +234,11 @@ App.style = css`
 		min-height: 0;
 	}
 	.games-panel {
+		width: 100%;
+		min-width: 0;
+		min-height: 0;
+	}
+	.movies-panel {
 		width: 100%;
 		min-width: 0;
 		min-height: 0;
