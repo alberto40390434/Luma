@@ -131,6 +131,34 @@ const AD_HOST_PATTERN =
 
 const AD_GUARD_SCRIPT = `
 (function () {
+	try {
+		Object.defineProperty(document, "URL", {
+			configurable: true,
+			get: function () { return this.baseURI; }
+		});
+	} catch (e) {}
+	var NativeURL = window.URL;
+	if (NativeURL) {
+		function LumaURL(url, base) {
+			if (arguments.length < 2) return new NativeURL(url);
+			var baseText = base == null ? "" : String(base);
+			if (/^(?:about:|blob:|data:)/i.test(baseText)) {
+				try { return new NativeURL(url, document.baseURI); } catch (e) {}
+			}
+			try {
+				return new NativeURL(url, base);
+			} catch (e) {
+				try { return new NativeURL(url, document.baseURI); } catch (e2) {}
+				throw e;
+			}
+		}
+		LumaURL.prototype = NativeURL.prototype;
+		try { LumaURL.createObjectURL = NativeURL.createObjectURL.bind(NativeURL); } catch (e) {}
+		try { LumaURL.revokeObjectURL = NativeURL.revokeObjectURL.bind(NativeURL); } catch (e) {}
+		try { if (NativeURL.canParse) LumaURL.canParse = NativeURL.canParse.bind(NativeURL); } catch (e) {}
+		try { if (NativeURL.parse) LumaURL.parse = NativeURL.parse.bind(NativeURL); } catch (e) {}
+		try { window.URL = LumaURL; } catch (e) {}
+	}
 	var hostBlock = ${AD_HOST_PATTERN.toString()};
 	function isAdUrl(value) {
 		if (!value) return false;
