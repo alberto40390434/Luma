@@ -211,6 +211,11 @@ export function applyCustomCursor() {
 		removeHideStyle(document);
 		hideOverlay();
 	}
+	document.querySelectorAll("iframe").forEach((frame) => {
+		try {
+			applyCustomCursorToFrame(frame as HTMLIFrameElement);
+		} catch {}
+	});
 }
 
 export function applyCustomCursorToFrame(frame: HTMLIFrameElement) {
