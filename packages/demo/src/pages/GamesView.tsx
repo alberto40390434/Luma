@@ -6,6 +6,9 @@ const GAMES_CACHE_KEY = "luma-demo-games-v1";
 const GAMES_CACHE_TTL = 1000 * 60 * 60 * 12;
 const PAGE_SIZE = 48;
 
+let stageElement: HTMLElement | null = null;
+let stageObserver: ResizeObserver | null = null;
+
 type GameEntry = {
 	id: string;
 	title: string;
@@ -150,6 +153,36 @@ const GamesView: Component<
 	this.selectedGame ??= null;
 	this.gameLoading ??= false;
 
+	const fitStage = () => {
+		const el = stageElement;
+		const game = this.selectedGame;
+		if (!el || !game) return;
+		const rect = el.getBoundingClientRect();
+		if (!rect.width || !rect.height) return;
+		const scale = Math.min(rect.width / game.width, rect.height / game.height);
+		el.style.setProperty("--game-w", `${game.width}px`);
+		el.style.setProperty("--game-h", `${game.height}px`);
+		el.style.setProperty("--game-scale", String(scale || 1));
+	};
+
+	const watchStage = () => {
+		stageObserver?.disconnect();
+		stageObserver = null;
+		stageElement = document.querySelector(".games-stage") as HTMLElement | null;
+		if (!stageElement) return;
+		fitStage();
+		if (typeof ResizeObserver !== "undefined") {
+			stageObserver = new ResizeObserver(fitStage);
+			stageObserver.observe(stageElement);
+		}
+	};
+
+	const stopWatchingStage = () => {
+		stageObserver?.disconnect();
+		stageObserver = null;
+		stageElement = null;
+	};
+
 	const loadGames = async () => {
 		if (this.loading) return;
 		const cached = readGamesCache();
@@ -192,6 +225,7 @@ const GamesView: Component<
 			} else {
 				this.selectedGame = null;
 				this.gameLoading = false;
+				stopWatchingStage();
 			}
 		});
 	};
@@ -205,11 +239,13 @@ const GamesView: Component<
 	const openGame = (game: GameEntry) => {
 		this.gameLoading = true;
 		this.selectedGame = game;
+		requestAnimationFrame(watchStage);
 	};
 
 	const closeGame = () => {
 		this.selectedGame = null;
 		this.gameLoading = false;
+		stopWatchingStage();
 	};
 
 	return (
@@ -414,16 +450,18 @@ const GamesView: Component<
 									</div>
 								) : null,
 							)}
-							<iframe
-								class="games-frame"
-								src={game.url}
-								title={game.title}
-								allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write"
-								allowfullscreen
-								on:load={() => {
-									this.gameLoading = false;
-								}}
-							></iframe>
+							<div class="games-frame-scale">
+								<iframe
+									class="games-frame"
+									src={game.url}
+									title={game.title}
+									allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write"
+									allowfullscreen
+									on:load={() => {
+										this.gameLoading = false;
+									}}
+								></iframe>
+							</div>
 						</div>
 					</div>
 				);
@@ -894,7 +932,18 @@ GamesView.style = css`
 		position: relative;
 		flex: 1;
 		min-height: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
 		background: #000000;
+	}
+	.games-frame-scale {
+		flex: none;
+		width: var(--game-w, 800px);
+		height: var(--game-h, 600px);
+		transform: scale(var(--game-scale, 1));
+		transform-origin: center center;
 	}
 	.games-frame {
 		display: block;

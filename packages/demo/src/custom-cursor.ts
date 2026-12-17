@@ -240,6 +240,14 @@ function bindParentPointer() {
 	);
 	window.addEventListener("blur", hideOverlay);
 	document.documentElement.addEventListener("mouseleave", hideOverlay);
+	document.addEventListener(
+		"pointerout",
+		(event) => {
+			if (!cursorEnabled) return;
+			if (event.relatedTarget instanceof HTMLIFrameElement) hideOverlay();
+		},
+		true,
+	);
 	window.addEventListener("message", (event) => {
 		if (!cursorEnabled) return;
 		const data = event.data;
