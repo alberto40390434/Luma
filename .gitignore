@@ -1,5 +1,7 @@
 node_modules
 dist
+!packages/demo/public/games/littlejs/dist/
+!packages/demo/public/games/littlejs/dist/**
 packages/core/rewriter/target
 packages/core/rewriter/wasm/out
 packages/core/rewriter/*.js
