@@ -1,6 +1,7 @@
 import { css, createDelegate, type Component } from "dreamland/core";
 import type { Frame } from "@mercuryworkshop/scramjet-controller";
 import BrowserView from "./pages/BrowserView";
+import GamesView from "./pages/GamesView";
 import PlaygroundView from "./pages/Playground";
 import SettingsView from "./pages/SettingsPage";
 import { Omnibox } from "./pages/BrowserView";
@@ -9,7 +10,7 @@ const App: Component<
 	{},
 	{},
 	{
-		activeTab: "browser" | "coding" | "settings";
+		activeTab: "browser" | "coding" | "games" | "settings";
 	}
 > = function (cx) {
 	this.activeTab ??= "browser";
@@ -36,6 +37,16 @@ const App: Component<
 						}}
 					>
 						Coding
+					</button>
+					<button
+						class={use(this.activeTab).map(
+							(tab) => `tab-button ${tab === "games" ? "active" : ""}`,
+						)}
+						on:click={() => {
+							this.activeTab = "games";
+						}}
+					>
+						Games
 					</button>
 					{use(this.activeTab)
 						.map((tab) => tab === "browser")
@@ -74,6 +85,13 @@ const App: Component<
 				<PlaygroundView
 					active={use(this.activeTab).map((tab) => tab === "coding")}
 				/>
+			</div>
+			<div
+				class={use(this.activeTab).map(
+					(tab) => `tab-panel games-panel ${tab === "games" ? "active" : ""}`,
+				)}
+			>
+				<GamesView active={use(this.activeTab).map((tab) => tab === "games")} />
 			</div>
 			<div
 				class={use(this.activeTab).map(
@@ -191,6 +209,11 @@ App.style = css`
 		display: flex;
 	}
 	.playground-panel {
+		width: 100%;
+		min-width: 0;
+		min-height: 0;
+	}
+	.games-panel {
 		width: 100%;
 		min-width: 0;
 		min-height: 0;
