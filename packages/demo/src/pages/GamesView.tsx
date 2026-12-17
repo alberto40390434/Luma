@@ -459,6 +459,7 @@ const GamesView: Component<
 									title={game.title}
 									allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write"
 									allowfullscreen
+									scrolling="no"
 									on:load={() => {
 										this.gameLoading = false;
 									}}
