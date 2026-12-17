@@ -294,14 +294,21 @@ const BrowserView: Component<
 			const message =
 				"The browser proxy could not start on this device. The Games tab still works. Check that service workers are allowed, then reload.";
 			this.proxyError = message;
-			const banner = document.querySelector(
-				".browser-proxy-error",
-			) as HTMLElement | null;
-			if (banner) {
+			const showBanner = (attempt = 0) => {
+				const banner = document.querySelector(
+					".browser-proxy-error",
+				) as HTMLElement | null;
+				if (!banner) {
+					if (attempt < 10) {
+						requestAnimationFrame(() => showBanner(attempt + 1));
+					}
+					return;
+				}
 				banner.hidden = false;
 				const text = banner.querySelector("span");
 				if (text) text.textContent = message;
-			}
+			};
+			requestAnimationFrame(() => showBanner());
 		}
 	};
 
