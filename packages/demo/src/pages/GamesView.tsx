@@ -332,15 +332,19 @@ function buildCleanGameHtml(html: string, gameUrl: string, muted = false) {
 			script.remove();
 		}
 	});
-	const base = doc.createElement("base");
-	base.href = gameUrl;
-	doc.head.prepend(base);
+	// Games that set their own <base> load files from another site. Keep it.
+	// Only add a local base when the game has none.
+	if (!doc.querySelector("base[href]")) {
+		const base = doc.createElement("base");
+		base.href = gameUrl;
+		doc.head.prepend(base);
+	}
 	const guard = doc.createElement("script");
 	guard.textContent = AD_GUARD_SCRIPT.replace(
 		"__LUMA_INITIAL_MUTED__",
 		muted ? "true" : "false",
 	);
-	doc.head.insertBefore(guard, base.nextSibling);
+	doc.head.prepend(guard);
 	return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
 }
 
@@ -694,15 +698,21 @@ const GamesView: Component<
 											on:click={() => openGame(game)}
 										>
 											<span class="game-thumb">
-												<img
-													src={game.thumb}
-													alt=""
-													loading="lazy"
-													decoding="async"
-													on:error={(e: Event) => {
-														(e.target as HTMLImageElement).style.opacity = "0";
-													}}
-												/>
+												<span class="game-thumb-fallback" aria-hidden="true">
+													{game.title}
+												</span>
+												{game.thumb ? (
+													<img
+														src={game.thumb}
+														alt=""
+														loading="lazy"
+														decoding="async"
+														on:error={(e: Event) => {
+															(e.target as HTMLImageElement).style.opacity =
+																"0";
+														}}
+													/>
+												) : null}
 												<span class="game-play">Play</span>
 											</span>
 											<span class="game-info">
@@ -1008,8 +1018,27 @@ GamesView.style = css`
 			transform 180ms ease,
 			box-shadow 180ms ease;
 	}
+	.game-thumb-fallback {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 14px;
+		overflow: hidden;
+		color: #d4d4d4;
+		font-size: 0.82rem;
+		font-weight: 600;
+		line-height: 1.3;
+		text-align: center;
+		word-break: break-word;
+		pointer-events: none;
+	}
 	.game-thumb img {
 		display: block;
+		position: relative;
+		z-index: 1;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
@@ -1020,6 +1049,7 @@ GamesView.style = css`
 	}
 	.game-play {
 		position: absolute;
+		z-index: 2;
 		left: 50%;
 		top: 50%;
 		transform: translate(-50%, -50%) scale(0.92);
