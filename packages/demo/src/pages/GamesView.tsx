@@ -126,6 +126,91 @@ function filterGames(games: GameEntry[], query: string, category: string) {
 	});
 }
 
+const AD_HOST_PATTERN =
+	/(?:^|\.)(?:gamemonetize\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|googletagservices\.com|adnxs\.com|amazon-adsystem\.com|adsbygoogle\.com|criteo\.com|taboola\.com|outbrain\.com)$/i;
+
+const AD_GUARD_SCRIPT = `
+(function () {
+	var hostBlock = ${AD_HOST_PATTERN.toString()};
+	function isAdUrl(value) {
+		if (!value) return false;
+		try {
+			var u = new URL(value, document.baseURI || location.href);
+			if (hostBlock.test(u.hostname)) return true;
+			if (/(?:^|\\/)(?:sdk_preload|sdk)\\.js$/i.test(u.pathname)) return true;
+		} catch (e) {}
+		return false;
+	}
+	function isAdScript(node) {
+		if (!node || node.nodeType !== 1 || String(node.tagName).toUpperCase() !== "SCRIPT") return false;
+		if (/^gamemonetize-(?:sdk|preload-api)$/i.test(node.id || "")) return true;
+		var src = node.src || node.getAttribute("src") || "";
+		return !!src && isAdUrl(src);
+	}
+	var origInsert = Node.prototype.insertBefore;
+	Node.prototype.insertBefore = function (node, ref) {
+		if (isAdScript(node)) return node;
+		return origInsert.call(this, node, ref);
+	};
+	var origAppend = Node.prototype.appendChild;
+	Node.prototype.appendChild = function (node) {
+		if (isAdScript(node)) return node;
+		return origAppend.call(this, node);
+	};
+	var origAppendMany = Element.prototype.append;
+	if (origAppendMany) {
+		Element.prototype.append = function () {
+			for (var i = 0; i < arguments.length; i++) {
+				if (isAdScript(arguments[i])) continue;
+				origAppendMany.call(this, arguments[i]);
+			}
+		};
+	}
+	var desc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+	if (desc && desc.set) {
+		Object.defineProperty(HTMLScriptElement.prototype, "src", {
+			configurable: true,
+			enumerable: desc.enumerable,
+			get: desc.get,
+			set: function (value) {
+				if (isAdUrl(value)) return;
+				desc.set.call(this, value);
+			}
+		});
+	}
+})();
+`;
+
+function isAdScriptUrl(value: string, baseUrl: string) {
+	try {
+		const url = new URL(value, baseUrl);
+		if (AD_HOST_PATTERN.test(url.hostname)) return true;
+		if (/(?:^|\/)(?:sdk_preload|sdk)\.js$/i.test(url.pathname)) return true;
+	} catch {}
+	return false;
+}
+
+function buildCleanGameHtml(html: string, gameUrl: string) {
+	const doc = new DOMParser().parseFromString(html, "text/html");
+	doc.querySelectorAll("script").forEach((script) => {
+		const src = script.getAttribute("src") || "";
+		const id = script.id || "";
+		if (
+			(id && /^gamemonetize-(?:sdk|preload-api)$/i.test(id)) ||
+			(src && isAdScriptUrl(src, gameUrl))
+		) {
+			script.remove();
+		}
+	});
+	const base = doc.createElement("base");
+	base.href = gameUrl;
+	doc.head.prepend(base);
+	const guard = doc.createElement("script");
+	guard.textContent = AD_GUARD_SCRIPT;
+	doc.head.insertBefore(guard, base.nextSibling);
+	return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+}
+
 const GamesView: Component<
 	{
 		active?: boolean;
@@ -141,6 +226,8 @@ const GamesView: Component<
 		visibleCount: number;
 		selectedGame: GameEntry | null;
 		gameLoading: boolean;
+		gameError: string;
+		gameFrameHtml: string;
 	}
 > = function (cx) {
 	this.games ??= [];
@@ -152,6 +239,9 @@ const GamesView: Component<
 	this.visibleCount ??= PAGE_SIZE;
 	this.selectedGame ??= null;
 	this.gameLoading ??= false;
+	this.gameError ??= "";
+	this.gameFrameHtml ??= "";
+	let gameLoadToken = 0;
 
 	const fitStage = () => {
 		const el = stageElement;
@@ -225,8 +315,11 @@ const GamesView: Component<
 			if (active) {
 				if (!this.loaded && !this.loading) loadGames();
 			} else {
+				gameLoadToken++;
 				this.selectedGame = null;
 				this.gameLoading = false;
+				this.gameError = "";
+				this.gameFrameHtml = "";
 				stopWatchingStage();
 			}
 		});
@@ -238,15 +331,45 @@ const GamesView: Component<
 		this.visibleCount = PAGE_SIZE;
 	};
 
-	const openGame = (game: GameEntry) => {
+	const loadGame = async (game: GameEntry) => {
+		const token = ++gameLoadToken;
 		this.gameLoading = true;
+		this.gameError = "";
+		this.gameFrameHtml = "";
+		try {
+			const response = await fetch(game.url);
+			if (!response.ok) {
+				throw new Error(`Game returned ${response.status}`);
+			}
+			const html = await response.text();
+			const cleanHtml = buildCleanGameHtml(html, game.url);
+			if (token !== gameLoadToken) return;
+			this.gameFrameHtml = cleanHtml;
+		} catch {
+			if (token !== gameLoadToken) return;
+			this.gameLoading = false;
+			this.gameError =
+				"This game did not load. Check your connection and try again.";
+		}
+	};
+
+	const openGame = (game: GameEntry) => {
 		this.selectedGame = game;
 		requestAnimationFrame(watchStage);
+		void loadGame(game);
+	};
+
+	const retryGame = () => {
+		const game = this.selectedGame;
+		if (game) void loadGame(game);
 	};
 
 	const closeGame = () => {
+		gameLoadToken++;
 		this.selectedGame = null;
 		this.gameLoading = false;
+		this.gameError = "";
+		this.gameFrameHtml = "";
 		stopWatchingStage();
 	};
 
@@ -452,19 +575,34 @@ const GamesView: Component<
 									</div>
 								) : null,
 							)}
-							<div class="games-frame-scale">
-								<iframe
-									class="games-frame"
-									src={game.url}
-									title={game.title}
-									allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write"
-									allowfullscreen
-									scrolling="no"
-									on:load={() => {
-										this.gameLoading = false;
-									}}
-								></iframe>
-							</div>
+							{use(this.gameError).map((gameError) =>
+								gameError ? (
+									<div class="games-game-error">
+										<strong>{game.title} did not load</strong>
+										<span>{gameError}</span>
+										<button type="button" on:click={retryGame}>
+											Try again
+										</button>
+									</div>
+								) : null,
+							)}
+							{use(this.gameFrameHtml).map((html) =>
+								html ? (
+									<div class="games-frame-scale">
+										<iframe
+											class="games-frame"
+											srcdoc={html}
+											title={game.title}
+											allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write"
+											allowfullscreen
+											scrolling="no"
+											on:load={() => {
+												this.gameLoading = false;
+											}}
+										></iframe>
+									</div>
+								) : null,
+							)}
 						</div>
 					</div>
 				);
@@ -973,6 +1111,41 @@ GamesView.style = css`
 	.games-game-loading .games-loading-orb {
 		width: 26px;
 		height: 26px;
+	}
+	.games-game-error {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		padding: 20px;
+		background: #000000;
+		color: #a3a3a3;
+		font-size: 0.86rem;
+		text-align: center;
+	}
+	.games-game-error strong {
+		color: #ffffff;
+		font-size: 1rem;
+		font-weight: 600;
+	}
+	.games-game-error button {
+		padding: 0.55em 1.1em;
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-radius: 999px;
+		background: #0a0a0a;
+		color: #ffffff;
+		font: inherit;
+		font-size: 0.8rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.games-game-error button:hover {
+		border-color: rgba(255, 255, 255, 0.35);
+		background: #141414;
 	}
 	@media (max-width: 560px) {
 		.games-toolbar {
