@@ -37,20 +37,23 @@ const App: Component<
 					>
 						Coding
 					</button>
-					<button
-						class={use(this.activeTab).map(
-							(tab) => `tab-button ${tab === "settings" ? "active" : ""}`,
-						)}
-						on:click={() => {
-							this.activeTab = "settings";
-						}}
-					>
-						Settings
-					</button>
 					{use(this.activeTab)
 						.map((tab) => tab === "browser")
 						.andThen(<Omnibox />)}
 				</div>
+				<button
+					class={use(this.activeTab).map(
+						(tab) =>
+							`tab-button settings-button ${tab === "settings" ? "active" : ""}`,
+					)}
+					title="Settings"
+					aria-label="Settings"
+					on:click={() => {
+						this.activeTab = "settings";
+					}}
+				>
+					⚙️
+				</button>
 			</div>
 			<div
 				class={use(this.activeTab).map(
@@ -169,6 +172,13 @@ App.style = css`
 		background: #ffffff;
 		color: #000000;
 		font-weight: 700;
+	}
+	.settings-button {
+		width: 30px;
+		padding: 0;
+		justify-content: center;
+		border-radius: 50%;
+		font-size: 0.95em;
 	}
 	.tab-panel {
 		flex: 1;
