@@ -354,19 +354,85 @@
 				engineName.textContent = clean;
 			};
 
-			const setCustomCursor = (enabled, rule) => {
+			let customCursorEnabled = false;
+			let cursorDown = false;
+			const postCursor = (x, y, active) => {
+				if (!customCursorEnabled) return;
+				window.parent.postMessage(
+					{
+						type: "luma-cursor-pointer",
+						x: x,
+						y: y,
+						active: active,
+						down: active && cursorDown,
+					},
+					"*",
+				);
+			};
+			const hideNativeCursor = () => {
+				if (!customCursorEnabled) return;
 				let style = document.getElementById("luma-cursor-style");
-				if (enabled && typeof rule === "string") {
-					if (!style) {
-						style = document.createElement("style");
-						style.id = "luma-cursor-style";
-						document.head.appendChild(style);
-					}
-					style.textContent = rule;
-				} else if (style) {
-					style.remove();
+				if (!style) {
+					style = document.createElement("style");
+					style.id = "luma-cursor-style";
+					document.head.appendChild(style);
+				}
+				style.textContent = "html, html * { cursor: none !important; }";
+			};
+			const setCustomCursor = (enabled) => {
+				customCursorEnabled = Boolean(enabled);
+				if (!customCursorEnabled) {
+					document.getElementById("luma-cursor-style")?.remove();
+					cursorDown = false;
+					window.parent.postMessage(
+						{
+							type: "luma-cursor-pointer",
+							x: 0,
+							y: 0,
+							active: false,
+							down: false,
+						},
+						"*",
+					);
 				}
 			};
+			window.addEventListener(
+				"pointermove",
+				(event) => {
+					hideNativeCursor();
+					postCursor(event.clientX, event.clientY, true);
+				},
+				{ passive: true },
+			);
+			window.addEventListener(
+				"pointerdown",
+				(event) => {
+					cursorDown = true;
+					hideNativeCursor();
+					postCursor(event.clientX, event.clientY, true);
+				},
+				{ passive: true },
+			);
+			window.addEventListener(
+				"pointerup",
+				(event) => {
+					cursorDown = false;
+					postCursor(event.clientX, event.clientY, true);
+				},
+				{ passive: true },
+			);
+			window.addEventListener("pointercancel", () => {
+				cursorDown = false;
+				postCursor(0, 0, false);
+			});
+			document.documentElement.addEventListener("mouseleave", () => {
+				cursorDown = false;
+				postCursor(0, 0, false);
+			});
+			window.addEventListener("blur", () => {
+				cursorDown = false;
+				postCursor(0, 0, false);
+			});
 
 			const rebuildDots = () => {
 				dots = [];
@@ -734,8 +800,7 @@
 				if (data.type === "luma-search-engine") setSearchEngine(data.label);
 				else if (data.type === "luma-background")
 					setBackground(data.background);
-				else if (data.type === "luma-cursor")
-					setCustomCursor(data.enabled, data.rule);
+				else if (data.type === "luma-cursor") setCustomCursor(data.enabled);
 			});
 
 			resize();

@@ -1,5 +1,6 @@
 import { css, type Component } from "dreamland/core";
 import { controller, getTransport } from "..";
+import { applyCustomCursor } from "../custom-cursor";
 import {
 	AVAILABLE_TRANSPORTS,
 	type AvailableTransports,
@@ -9,7 +10,6 @@ import {
 	type CloakPreset,
 	SEARCH_ENGINES,
 	type SearchEngine,
-	applyCustomCursor,
 	applyTabCloak,
 	demoSettingsDefaults,
 	demoSettingsStore,

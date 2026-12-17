@@ -5,10 +5,10 @@ import EpoxyClient from "@mercuryworkshop/epoxy-transport";
 import { defaultConfigDev } from "@mercuryworkshop/scramjet";
 import { Controller } from "@mercuryworkshop/scramjet-controller";
 import { HttpCachePlugin } from "@mercuryworkshop/scramjet-utils";
-import { applyCustomCursor, applyTabCloak, demoSettingsStore } from "./store";
+import { applyCustomCursor } from "./custom-cursor";
+import { applyTabCloak, demoSettingsStore } from "./store";
 
 applyTabCloak();
-applyCustomCursor();
 
 let app = document.getElementById("app")!;
 
@@ -138,5 +138,8 @@ async function mount() {
 	}
 }
 
-init().then(() => mount());
+init().then(() => {
+	mount();
+	applyCustomCursor();
+});
 export { controller, cachePlugin };

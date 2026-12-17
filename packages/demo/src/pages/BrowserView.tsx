@@ -10,11 +10,10 @@ import {
 } from "@mercuryworkshop/scramjet-utils";
 import { cachePlugin, controller } from "..";
 import { SameTabPlugin } from "../same-tab-plugin";
+import { applyCustomCursorToFrame } from "../custom-cursor";
 import {
-	applyCursorStyleToDocument,
 	demoSettingsStore,
 	getSearchEngineLabel,
-	LUMA_CURSOR_RULE,
 	resolveAddress,
 } from "../store";
 import homepage from "./homepage.html?raw";
@@ -242,15 +241,13 @@ const BrowserView: Component<
 				{
 					type: "luma-cursor",
 					enabled: demoSettingsStore.customCursor,
-					rule: LUMA_CURSOR_RULE,
 				},
 				"*",
 			);
 		};
 		const syncFrameCursor = () => {
-			if (this.frameel.src.startsWith("data:")) return;
 			try {
-				applyCursorStyleToDocument(this.frameel.contentDocument);
+				applyCustomCursorToFrame(this.frameel);
 			} catch {}
 		};
 		use(demoSettingsStore.searchEngine).listen((engine) =>

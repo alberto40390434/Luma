@@ -68,11 +68,6 @@ const svgFavicon = (svg: string) =>
 
 export const LUMA_FAVICON = "./luma.svg";
 
-const LUMA_CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="9" fill="none" stroke="#000000" stroke-opacity="0.55" stroke-width="3.4"/><circle cx="16" cy="16" r="9" fill="none" stroke="#ffffff" stroke-width="1.5"/><path d="M16 1.5v4M16 26.5v4M1.5 16h4M26.5 16h4" stroke="#000000" stroke-opacity="0.55" stroke-width="3.4" stroke-linecap="round"/><path d="M16 1.5v4M16 26.5v4M1.5 16h4M26.5 16h4" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.1" fill="#d97757"/></svg>`;
-
-export const LUMA_CURSOR_CSS_VALUE = `url("data:image/svg+xml,${encodeURIComponent(LUMA_CURSOR_SVG)}") 16 16, crosshair`;
-export const LUMA_CURSOR_RULE = `html, html * { cursor: ${LUMA_CURSOR_CSS_VALUE} !important; }`;
-
 export const CLOAK_PRESETS: ReadonlyArray<{
 	value: CloakPreset;
 	label: string;
@@ -292,28 +287,6 @@ export function applyTabCloak() {
 		cloak.favicon.toLowerCase().endsWith(".svg");
 	link.type = isSvg ? "image/svg+xml" : "";
 	link.href = cloak.favicon;
-}
-
-export function applyCursorStyleToDocument(doc?: Document | null) {
-	if (!doc?.head) return;
-	let style = doc.getElementById(
-		"luma-cursor-style",
-	) as HTMLStyleElement | null;
-	if (demoSettingsStore.customCursor) {
-		if (!style) {
-			style = doc.createElement("style");
-			style.id = "luma-cursor-style";
-			doc.head.appendChild(style);
-		}
-		style.textContent = LUMA_CURSOR_RULE;
-	} else if (style) {
-		style.remove();
-	}
-}
-
-export function applyCustomCursor() {
-	if (typeof document === "undefined") return;
-	applyCursorStyleToDocument(document);
 }
 
 function getSearchEngineUrl(searchEngine: SearchEngine) {
