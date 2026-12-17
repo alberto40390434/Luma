@@ -3,10 +3,16 @@ import { controller, getTransport } from "..";
 import {
 	AVAILABLE_TRANSPORTS,
 	type AvailableTransports,
+	CLOAK_PRESETS,
+	type CloakPreset,
 	SEARCH_ENGINES,
 	type SearchEngine,
+	applyTabCloak,
 	demoSettingsDefaults,
 	demoSettingsStore,
+	normalizeCloakFavicon,
+	normalizeCloakPreset,
+	normalizeCloakTitle,
 	normalizeHomeUrl,
 	normalizeMaxRequests,
 	normalizeSearchEngine,
@@ -21,6 +27,9 @@ const SettingsView: Component<
 		transportInput: AvailableTransports;
 		homeUrlInput: string;
 		searchEngineInput: SearchEngine;
+		cloakPresetInput: CloakPreset;
+		cloakTitleInput: string;
+		cloakFaviconInput: string;
 		maxRequestsInput: string;
 		status: string;
 		error: string;
@@ -31,6 +40,9 @@ const SettingsView: Component<
 	this.transportInput ??= demoSettingsStore.transport;
 	this.homeUrlInput ??= demoSettingsStore.homeUrl;
 	this.searchEngineInput ??= demoSettingsStore.searchEngine;
+	this.cloakPresetInput ??= demoSettingsStore.cloakPreset;
+	this.cloakTitleInput ??= demoSettingsStore.cloakTitle;
+	this.cloakFaviconInput ??= demoSettingsStore.cloakFavicon;
 	this.maxRequestsInput ??= String(demoSettingsStore.maxRequests);
 	this.status ??= "";
 	this.error ??= "";
@@ -40,6 +52,9 @@ const SettingsView: Component<
 		this.transportInput = demoSettingsStore.transport;
 		this.homeUrlInput = demoSettingsStore.homeUrl;
 		this.searchEngineInput = demoSettingsStore.searchEngine;
+		this.cloakPresetInput = demoSettingsStore.cloakPreset;
+		this.cloakTitleInput = demoSettingsStore.cloakTitle;
+		this.cloakFaviconInput = demoSettingsStore.cloakFavicon;
 		this.maxRequestsInput = String(demoSettingsStore.maxRequests);
 	};
 
@@ -52,6 +67,9 @@ const SettingsView: Component<
 			const nextTransport = normalizeTransport(this.transportInput);
 			const nextHomeUrl = normalizeHomeUrl(this.homeUrlInput);
 			const nextSearchEngine = normalizeSearchEngine(this.searchEngineInput);
+			const nextCloakPreset = normalizeCloakPreset(this.cloakPresetInput);
+			const nextCloakTitle = normalizeCloakTitle(this.cloakTitleInput);
+			const nextCloakFavicon = normalizeCloakFavicon(this.cloakFaviconInput);
 			const nextMaxRequests = normalizeMaxRequests(this.maxRequestsInput);
 			const wispChanged = nextWispUrl !== demoSettingsStore.wispUrl;
 			const transportChanged = nextTransport !== demoSettingsStore.transport;
@@ -60,13 +78,21 @@ const SettingsView: Component<
 			demoSettingsStore.transport = nextTransport;
 			demoSettingsStore.homeUrl = nextHomeUrl;
 			demoSettingsStore.searchEngine = nextSearchEngine;
+			demoSettingsStore.cloakPreset = nextCloakPreset;
+			demoSettingsStore.cloakTitle = nextCloakTitle;
+			demoSettingsStore.cloakFavicon = nextCloakFavicon;
 			demoSettingsStore.maxRequests = nextMaxRequests;
 
 			this.wispUrlInput = nextWispUrl;
 			this.transportInput = nextTransport;
 			this.homeUrlInput = nextHomeUrl;
 			this.searchEngineInput = nextSearchEngine;
+			this.cloakPresetInput = nextCloakPreset;
+			this.cloakTitleInput = nextCloakTitle;
+			this.cloakFaviconInput = nextCloakFavicon;
 			this.maxRequestsInput = String(nextMaxRequests);
+
+			applyTabCloak();
 
 			if (wispChanged || transportChanged) {
 				controller.setTransport(getTransport());
@@ -89,6 +115,9 @@ const SettingsView: Component<
 		this.transportInput = demoSettingsDefaults.transport;
 		this.homeUrlInput = demoSettingsDefaults.homeUrl;
 		this.searchEngineInput = demoSettingsDefaults.searchEngine;
+		this.cloakPresetInput = demoSettingsDefaults.cloakPreset;
+		this.cloakTitleInput = demoSettingsDefaults.cloakTitle;
+		this.cloakFaviconInput = demoSettingsDefaults.cloakFavicon;
 		this.maxRequestsInput = String(demoSettingsDefaults.maxRequests);
 		await applySettings();
 	};
@@ -96,10 +125,10 @@ const SettingsView: Component<
 	return (
 		<div class="settings-panel">
 			<div class="settings-header">
-				<h2>Demo Settings</h2>
+				<h2>Luma Settings</h2>
 				<p>
-					Update runtime settings without rebuilding the demo. Wisp changes
-					apply to future requests only.
+					Update Luma settings without rebuilding the site. Wisp changes apply
+					to future requests only.
 				</p>
 			</div>
 
@@ -167,6 +196,58 @@ const SettingsView: Component<
 					proxy.
 				</span>
 			</label>
+
+			<label class="field">
+				<span class="label">Tab cloaking</span>
+				<select
+					value={use(this.cloakPresetInput)}
+					on:change={(e: Event) => {
+						this.cloakPresetInput = (e.target as HTMLSelectElement)
+							.value as CloakPreset;
+					}}
+				>
+					{CLOAK_PRESETS.map((preset) => (
+						<option value={preset.value}>{preset.label}</option>
+					))}
+				</select>
+				<span class="hint">
+					Changes the browser tab title and icon. Choose Custom to set your own.
+				</span>
+			</label>
+
+			{use(this.cloakPresetInput).map((preset) =>
+				preset === "custom" ? (
+					<div class="cloak-custom">
+						<label class="field">
+							<span class="label">Cloaked tab title</span>
+							<input
+								type="text"
+								value={use(this.cloakTitleInput)}
+								spellcheck={false}
+								on:input={(e: InputEvent) => {
+									this.cloakTitleInput = (e.target as HTMLInputElement).value;
+								}}
+							/>
+							<span class="hint">Shown as the tab title.</span>
+						</label>
+						<label class="field">
+							<span class="label">Cloaked favicon URL</span>
+							<input
+								type="text"
+								value={use(this.cloakFaviconInput)}
+								spellcheck={false}
+								placeholder="https://example.com/favicon.ico"
+								on:input={(e: InputEvent) => {
+									this.cloakFaviconInput = (e.target as HTMLInputElement).value;
+								}}
+							/>
+							<span class="hint">
+								Paste an image URL. Leave empty to use the Luma icon.
+							</span>
+						</label>
+					</div>
+				) : null,
+			)}
 
 			<label class="field">
 				<span class="label">Request log limit</span>

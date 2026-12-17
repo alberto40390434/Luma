@@ -44,10 +44,86 @@ export const SEARCH_ENGINES = [
 
 export type SearchEngine = (typeof SEARCH_ENGINES)[number]["value"];
 
+export type CloakPreset =
+	| "off"
+	| "docs"
+	| "classroom"
+	| "drive"
+	| "gmail"
+	| "google"
+	| "newtab"
+	| "custom";
+
+const svgFavicon = (svg: string) =>
+	`data:image/svg+xml,${encodeURIComponent(svg)}`;
+
+export const LUMA_FAVICON = "./luma.svg";
+
+export const CLOAK_PRESETS: ReadonlyArray<{
+	value: CloakPreset;
+	label: string;
+	title: string;
+	favicon: string;
+}> = [
+	{ value: "off", label: "Off", title: "Luma", favicon: LUMA_FAVICON },
+	{
+		value: "docs",
+		label: "Google Docs",
+		title: "Google Docs",
+		favicon: svgFavicon(
+			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#4285f4"/><path d="M20 12h16l10 10v30H20z" fill="#fff"/><path d="M36 12v10h10" fill="#d2e3fc"/><path d="M26 32h12M26 38h12M26 44h8" stroke="#4285f4" stroke-width="3" stroke-linecap="round"/></svg>`,
+		),
+	},
+	{
+		value: "classroom",
+		label: "Google Classroom",
+		title: "Google Classroom",
+		favicon: svgFavicon(
+			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0f9d58"/><rect x="12" y="14" width="40" height="28" rx="3" fill="#fff"/><circle cx="32" cy="26" r="6" fill="#0f9d58"/><path d="M21 36c1.8-5 6-7 11-7s9.2 2 11 7" fill="#0f9d58"/><path d="M24 48h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+		),
+	},
+	{
+		value: "drive",
+		label: "Google Drive",
+		title: "Google Drive",
+		favicon: svgFavicon(
+			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#fff"/><path d="M23 9h18l17 30H42z" fill="#fbbc04"/><path d="M23 9 6 39l9 16 17-30z" fill="#34a853"/><path d="m15 55h34l9-16H24z" fill="#4285f4"/></svg>`,
+		),
+	},
+	{
+		value: "gmail",
+		label: "Gmail",
+		title: "Inbox",
+		favicon: svgFavicon(
+			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#fff"/><path d="M8 18h48v28H8z" fill="#ea4335"/><path d="M8 18l24 18 24-18" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`,
+		),
+	},
+	{
+		value: "google",
+		label: "Google",
+		title: "Google",
+		favicon: svgFavicon(
+			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#fff"/><text x="32" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-size="40" font-weight="700" fill="#4285f4">G</text></svg>`,
+		),
+	},
+	{
+		value: "newtab",
+		label: "New Tab",
+		title: "New Tab",
+		favicon: svgFavicon(
+			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#f1f3f4"/><path d="M20 12h16l10 10v30H20z" fill="#fff" stroke="#dadce0" stroke-width="2"/><path d="M36 12v10h10" fill="#dadce0"/></svg>`,
+		),
+	},
+	{ value: "custom", label: "Custom", title: "Luma", favicon: "" },
+];
+
 const DEFAULT_WISP_URL = import.meta.env.VITE_WISP_URL;
 const DEFAULT_TRANSPORT: AvailableTransports = "libcurl";
 const DEFAULT_HOME_URL = "https://duckduckgo.com/";
 const DEFAULT_SEARCH_ENGINE: SearchEngine = "duckduckgo";
+const DEFAULT_CLOAK_PRESET: CloakPreset = "off";
+const DEFAULT_CLOAK_TITLE = "Luma";
+const DEFAULT_CLOAK_FAVICON = "";
 const DEFAULT_MAX_REQUESTS = 200;
 
 export const demoSettingsStore = createStore(
@@ -56,6 +132,9 @@ export const demoSettingsStore = createStore(
 		wispUrl: DEFAULT_WISP_URL,
 		homeUrl: DEFAULT_HOME_URL,
 		searchEngine: DEFAULT_SEARCH_ENGINE as SearchEngine,
+		cloakPreset: DEFAULT_CLOAK_PRESET as CloakPreset,
+		cloakTitle: DEFAULT_CLOAK_TITLE,
+		cloakFavicon: DEFAULT_CLOAK_FAVICON,
 		maxRequests: DEFAULT_MAX_REQUESTS,
 	},
 	{
@@ -64,6 +143,21 @@ export const demoSettingsStore = createStore(
 		autosave: "auto",
 	},
 );
+
+// Fill in fields added after settings were first saved.
+if (
+	!CLOAK_PRESETS.some(
+		(preset) => preset.value === demoSettingsStore.cloakPreset,
+	)
+) {
+	demoSettingsStore.cloakPreset = DEFAULT_CLOAK_PRESET;
+}
+if (typeof demoSettingsStore.cloakTitle !== "string") {
+	demoSettingsStore.cloakTitle = DEFAULT_CLOAK_TITLE;
+}
+if (typeof demoSettingsStore.cloakFavicon !== "string") {
+	demoSettingsStore.cloakFavicon = DEFAULT_CLOAK_FAVICON;
+}
 
 export function normalizeWispUrl(value: string) {
 	const trimmed = value.trim();
@@ -105,6 +199,66 @@ export function normalizeSearchEngine(value: string): SearchEngine {
 		return value as SearchEngine;
 	}
 	throw new TypeError(`Unknown search engine: ${value}`);
+}
+
+export function normalizeCloakPreset(value: string): CloakPreset {
+	if (CLOAK_PRESETS.some((preset) => preset.value === value)) {
+		return value as CloakPreset;
+	}
+	throw new TypeError(`Unknown tab cloaking option: ${value}`);
+}
+
+export function normalizeCloakTitle(value: string) {
+	const trimmed = value.trim();
+	return trimmed ? trimmed.slice(0, 120) : DEFAULT_CLOAK_TITLE;
+}
+
+export function normalizeCloakFavicon(value: string) {
+	const trimmed = value.trim();
+	if (!trimmed) return "";
+	if (
+		/^(data:|https?:\/\/)/i.test(trimmed) ||
+		trimmed.startsWith("/") ||
+		trimmed.startsWith("./")
+	) {
+		return trimmed;
+	}
+	if (trimmed.startsWith("//")) return `https:${trimmed}`;
+	if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed)) {
+		throw new TypeError("Favicon must be an http(s) URL or a data URL.");
+	}
+	return `https://${trimmed}`;
+}
+
+export function getCloakSettings() {
+	const preset =
+		CLOAK_PRESETS.find(
+			(item) => item.value === demoSettingsStore.cloakPreset,
+		) ?? CLOAK_PRESETS[0];
+	if (preset.value === "custom") {
+		return {
+			title: demoSettingsStore.cloakTitle.trim() || DEFAULT_CLOAK_TITLE,
+			favicon: demoSettingsStore.cloakFavicon.trim() || LUMA_FAVICON,
+		};
+	}
+	return { title: preset.title, favicon: preset.favicon };
+}
+
+export function applyTabCloak() {
+	if (typeof document === "undefined") return;
+	const cloak = getCloakSettings();
+	document.title = cloak.title;
+	let link = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
+	if (!link) {
+		link = document.createElement("link");
+		link.rel = "icon";
+		document.head.appendChild(link);
+	}
+	const isSvg =
+		cloak.favicon.startsWith("data:image/svg+xml") ||
+		cloak.favicon.toLowerCase().endsWith(".svg");
+	link.type = isSvg ? "image/svg+xml" : "";
+	link.href = cloak.favicon;
 }
 
 function getSearchEngineUrl(searchEngine: SearchEngine) {
@@ -213,5 +367,8 @@ export const demoSettingsDefaults = {
 	transport: DEFAULT_TRANSPORT,
 	homeUrl: normalizeHomeUrl(DEFAULT_HOME_URL),
 	searchEngine: DEFAULT_SEARCH_ENGINE,
+	cloakPreset: DEFAULT_CLOAK_PRESET,
+	cloakTitle: DEFAULT_CLOAK_TITLE,
+	cloakFavicon: DEFAULT_CLOAK_FAVICON,
 	maxRequests: DEFAULT_MAX_REQUESTS,
 };

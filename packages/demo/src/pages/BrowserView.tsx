@@ -8,8 +8,8 @@ import {
 	CatchEscapedLinksPlugin,
 	UrlWatcherPlugin,
 } from "@mercuryworkshop/scramjet-utils";
-import { versionInfo } from "@mercuryworkshop/scramjet";
 import { cachePlugin, controller } from "..";
+import { SameTabPlugin } from "../same-tab-plugin";
 import {
 	demoSettingsStore,
 	getSearchEngineLabel,
@@ -183,35 +183,36 @@ const BrowserView: Component<
 			(url) =>
 				new URL(`./?goto=${encodeURIComponent(url.href)}`, location.href),
 		);
+		let sameTab = new SameTabPlugin((url) => navigateTo(url));
 		browserState.frame = controller.createFrame(this.frameel, {
-			plugins: [cachePlugin, urlWatcher, catchEscapedLinks],
+			plugins: [cachePlugin, urlWatcher, catchEscapedLinks, sameTab],
 		});
-		let realHomepage = homepage;
-		realHomepage = realHomepage.replaceAll(
-			"{{SCRAMJET_VERSION}}",
-			String(versionInfo.version),
-		);
-		realHomepage = realHomepage.replaceAll(
-			"{{SCRAMJET_BUILD}}",
-			String(versionInfo.build),
-		);
-		realHomepage = realHomepage.replaceAll(
-			"{{SCRAMJET_DATE_PRETTY}}",
-			new Date(versionInfo.date).toLocaleString(undefined, {
-				dateStyle: "short",
-				timeStyle: "short",
-			}),
-		);
-		realHomepage = realHomepage.replaceAll(
+		const realHomepage = homepage.replaceAll(
 			"{{SEARCH_ENGINE}}",
 			getSearchEngineLabel(demoSettingsStore.searchEngine),
 		);
 		this.frameel.src = `data:text/html;base64,${btoa(realHomepage)}`;
 
+		const postSearchEngine = (engine = demoSettingsStore.searchEngine) => {
+			this.frameel.contentWindow?.postMessage(
+				{
+					type: "luma-search-engine",
+					label: getSearchEngineLabel(engine),
+				},
+				"*",
+			);
+		};
+		use(demoSettingsStore.searchEngine).listen((engine) =>
+			postSearchEngine(engine),
+		);
+		this.frameel.addEventListener("load", () => {
+			if (this.frameel.src.startsWith("data:")) postSearchEngine();
+		});
+
 		window.addEventListener("message", (event) => {
 			if (event.source !== this.frameel.contentWindow) return;
 			if (
-				event.data?.type !== "scramjet-search" ||
+				event.data?.type !== "luma-search" ||
 				typeof event.data.query !== "string"
 			) {
 				return;

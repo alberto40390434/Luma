@@ -5,7 +5,9 @@ import EpoxyClient from "@mercuryworkshop/epoxy-transport";
 import { defaultConfigDev } from "@mercuryworkshop/scramjet";
 import { Controller } from "@mercuryworkshop/scramjet-controller";
 import { HttpCachePlugin } from "@mercuryworkshop/scramjet-utils";
-import { demoSettingsStore } from "./store";
+import { applyTabCloak, demoSettingsStore } from "./store";
+
+applyTabCloak();
 
 let app = document.getElementById("app")!;
 
@@ -46,7 +48,7 @@ async function waitForControllerOrReady(timeoutMs = 10000): Promise<void> {
 
 async function init() {
 	const interstitial: any = (
-		<LoadInterstitial status={"Loading"}></LoadInterstitial>
+		<LoadInterstitial status={"Starting Luma Worker"}></LoadInterstitial>
 	);
 	document.body.append(interstitial);
 	interstitial.showModal();
@@ -61,19 +63,19 @@ async function init() {
 			const apply = () => {
 				switch (sw.state) {
 					case "installing":
-						set("Installing service worker...");
+						set("Preparing Luma Worker...");
 						break;
 					case "installed":
-						set("Service worker installed, waiting to activate...");
+						set("Finishing Luma Worker setup...");
 						break;
 					case "activating":
-						set("Activating service worker...");
+						set("Starting Luma Worker...");
 						break;
 					case "activated":
-						set("Service worker activated");
+						set("Luma Worker online");
 						break;
 					case "redundant":
-						set("Service worker became redundant");
+						set("Restarting Luma Worker...");
 						break;
 				}
 			};
@@ -84,11 +86,9 @@ async function init() {
 		updateStatus(registration.installing ?? registration.waiting ?? null);
 
 		// Wait for control or readiness with a timeout; don't hang the UI on updates.
-		interstitial.$.state.status =
-			"Waiting for service worker to take control...";
+		interstitial.$.state.status = "Connecting to Luma Worker...";
 		await waitForControllerOrReady(10000);
-		interstitial.$.state.status =
-			"Service worker ready, waiting for controller init";
+		interstitial.$.state.status = "Preparing the browser...";
 		const readySw = navigator.serviceWorker.controller ?? registration.active;
 		if (!readySw) {
 			throw new Error("No service worker available for controller");
@@ -108,7 +108,7 @@ async function init() {
 		});
 		await controller.wait();
 		console.log(controller);
-		interstitial.$.state.status = "Controller initialized";
+		interstitial.$.state.status = "Luma Worker ready";
 		interstitial.close();
 	} catch (e) {
 		console.error("Error during service worker registration:", e);
@@ -117,7 +117,7 @@ async function init() {
 			interstitial.close();
 		} catch {}
 		app.innerText =
-			"Failed to register service worker. Check console for details.";
+			"Failed to start Luma Worker. Check the console for details.";
 	}
 }
 

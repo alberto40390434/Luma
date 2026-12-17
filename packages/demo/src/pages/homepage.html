@@ -322,21 +322,33 @@
 				</form>
 				<p class="hint">
 					<span class="hint-dot"></span>
-					{{SEARCH_ENGINE}} search
+					<span id="search-engine-name">{{SEARCH_ENGINE}}</span> search
 					<span class="sep">&middot;</span>
 					Luma proxy
 				</p>
 			</div>
-			<footer class="footer">Powered by Scramjet</footer>
+			<footer class="footer">Luma</footer>
 		</main>
 		<script>
 			const form = document.getElementById("search-form");
 			const input = document.getElementById("search-input");
+			const engineName = document.getElementById("search-engine-name");
+			const setSearchEngine = (label) => {
+				if (typeof label !== "string" || !label.trim()) return;
+				const clean = label.trim();
+				input.placeholder = `Search with ${clean}`;
+				engineName.textContent = clean;
+			};
 			form.addEventListener("submit", (event) => {
 				event.preventDefault();
 				const query = input.value.trim();
 				if (!query) return;
-				window.parent.postMessage({ type: "scramjet-search", query }, "*");
+				window.parent.postMessage({ type: "luma-search", query }, "*");
+			});
+			window.addEventListener("message", (event) => {
+				if (event.source !== window.parent) return;
+				if (!event.data || event.data.type !== "luma-search-engine") return;
+				setSearchEngine(event.data.label);
 			});
 		</script>
 	</body>
